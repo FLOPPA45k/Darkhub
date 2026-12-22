@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DARKHUB</title>
+<style>
+:root{
+  --bg:#0a0a0a; --panel:#141414; --panel2:#1b1b1b; --text:#e8e8e8; --muted:#8f8f8f;
+  --accent:#39ff14; --accent-dim:#1f7a0c; --border:#262626; --danger:#ff4d4d; --glow:0 0 12px rgba(57,255,20,.45);
+}
+body[data-theme="white"]{
+  --bg:#f2f2f2; --panel:#ffffff; --panel2:#f7f7f7; --text:#161616; --muted:#666;
+  --accent:#0a8a3a; --accent-dim:#0a5a28; --border:#d8d8d8; --danger:#c62828; --glow:none;
+}
+body[data-theme="pink"]{
+  --bg:#1a0b14; --panel:#2a1220; --panel2:#33162a; --text:#ffe6f1; --muted:#c78ba6;
+  --accent:#ff4fa3; --accent-dim:#8a2b5e; --border:#4a1f38; --danger:#ff6b6b; --glow:0 0 12px rgba(255,79,163,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;transition:background .3s,color .3s}
+header{display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.logo{font-weight:900;letter-spacing:3px;font-size:22px;color:var(--accent);text-shadow:var(--glow)}
+.logo small{font-size:11px;letter-spacing:1px;color:var(--muted);text-shadow:none;display:block;font-weight:400}
+.spacer{flex:1}
+#db-badge{font-size:11px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);color:var(--muted)}
+#db-badge.on{color:var(--accent);border-color:var(--accent);box-shadow:var(--glow)}
+button{font-family:inherit;cursor:pointer;border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:8px;padding:8px 14px;font-size:14px;transition:filter .15s}
+button:hover{filter:brightness(1.25)}
+button.primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+body[data-theme="pink"] button.primary{color:#1a0b14}
+button.danger{border-color:var(--danger);color:var(--danger)}
+input,select,textarea{font-family:inherit;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:14px;outline:none}
+input:focus,select,textarea:focus{border-color:var(--accent)}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--accent)}
+.upzone{border:2px dashed var(--border);border-radius:12px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .2s}
+.upzone:hover{border-color:var(--accent);color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.game{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.game h3{margin:0;font-size:16px;word-break:break-word}
+.game .meta{color:var(--muted);font-size:12px}
+.game .stars{color:var(--accent);font-size:15px;letter-spacing:2px}
+.game .comment{font-style:italic;font-size:12px;color:var(--muted);border-left:2px solid var(--accent);padding-left:8px;word-break:break-word}
+.game .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.game .row button{padding:6px 10px;font-size:13px}
+.empty{color:var(--muted);text-align:center;padding:30px;border:1px dashed var(--border);border-radius:12px}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column}
+.overlay.open{display:flex}
+.ov-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border)}
+.ov-bar .title{font-weight:700;color:var(--accent)}
+#game-frame{flex:1;border:0;width:100%;background:#000}
+body[data-theme="white"] #game-frame{filter:invert(1) hue-rotate(180deg);background:#fff}
+body[data-theme="pink"] #game-frame{filter:sepia(.45) hue-rotate(275deg) saturate(1.7) brightness(1.02)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;max-width:480px;width:100%;max-height:90vh;overflow:auto}
+.mbox h2{margin:0 0 14px;font-size:18px;color:var(--accent)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.err{color:var(--danger);font-size:13px;margin-top:6px;display:none}
+.starpick{display:flex;gap:6px;font-size:32px;cursor:pointer;user-select:none}
+.starpick span{color:var(--border);transition:color .12s,text-shadow .12s}
+.starpick span.on{color:var(--accent);text-shadow:var(--glow)}
+#progress-out,#progress-in{width:100%;resize:vertical;font-family:monospace;font-size:12px}
+#code-edit{width:100%;height:50vh;resize:vertical;font-family:monospace;font-size:12px;white-space:pre}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel);border:1px solid var(--accent);color:var(--text);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.3s;z-index:99}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#splash{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash-title{font-size:52px;font-weight:900;letter-spacing:8px;color:#39ff14;text-shadow:0 0 18px rgba(57,255,20,.6),0 0 40px rgba(57,255,20,.3)}
+#splash-lines{font-family:monospace;font-size:14px;color:#39ff14;min-height:110px;margin-top:26px;white-space:pre-line;text-align:center}
+#splash .cur{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:12px}
+.dl-req{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px}
+</style>
+</head>
+<body data-theme="black">
+
+<div id="splash"><div id="splash-title">DARKHUB</div><div id="splash-lines"></div></div>
+
+<header>
+  <div class="logo">DARKHUB<small>панель узла</small></div>
+  <div class="spacer"></div>
+  <span id="db-badge">база: connecting...</span>
+  <button id="btn-settings">⚙ Настройки</button>
+</header>
+
+<main>
+  <div class="card">
+    <h2>Загрузить игру</h2>
+    <div class="upzone" id="upzone">Нажми или перетащи сюда файл игры (.html)</div>
+    <input type="file" id="file-input" accept=".html,.htm" hidden>
+  </div>
+
+  <div class="card">
+    <h2>Каталог игр</h2>
+    <div id="games-list"></div>
+  </div>
+</main>
+
+<!-- запуск игры -->
+<div class="overlay" id="game-view">
+  <div class="ov-bar">
+    <button id="btn-exit-game">← Выйти</button>
+    <div class="title" id="gv-title"></div>
+  </div>
+  <iframe id="game-frame" sandbox="allow-scripts allow-forms allow-pointer-lock"></iframe>
+</div>
+
+<!-- оценка -->
+<div class="modal" id="rate-modal">
+  <div class="mbox">
+    <h2>Оцени игру</h2>
+    <div class="muted" id="rate-game-name" style="margin-bottom:12px"></div>
+    <div class="starpick" id="starpick">
+      <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+    </div>
+    <div class="field" id="comment-field" style="display:none;margin-top:14px">
+      <label>Оставь комментарий (только для 5 звёзд)</label>
+      <textarea id="comment-text" rows="3" maxlength="300"></textarea>
+    </div>
+    <div class="mrow" style="margin-top:14px">
+      <button class="primary" id="btn-rate-save">Поставить</button>
+      <button id="btn-rate-skip">Пропустить</button>
+    </div>
+  </div>
+</div>
+
+<!-- настройки -->
+<div class="modal" id="settings-modal">
+  <div class="mbox">
+    <h2>⚙ Настройки</h2>
+
+    <div class="field">
+      <label>Тема (платформа + графика игр)</label>
+      <select id="set-theme">
+        <option value="black">Чёрная</option>
+        <option value="white">Белая</option>
+        <option value="pink">Розовая</option>
+      </select>
+      <div class="hint">Белая осветляет игры (инверсия), розовая подкрашивает всё в розовый.</div>
+    </div>
+
+    <div class="field">
+      <label>Твой ник (создатель)</label>
+      <input id="set-nick" maxlength="24" placeholder="например: DarkLord">
+      <div class="hint">Ник закрепляется через базу — второй раз его никто не возьмёт.</div>
+      <div class="err" id="nick-err">Этот ник уже занят.</div>
+    </div>
+
+    <div class="field">
+      <label><input type="checkbox" id="set-splash" style="vertical-align:middle;margin-right:6px">Показывать заставку при запуске</label>
+    </div>
+
+    <div class="card" style="margin:14px 0;padding:12px">
+      <h2 style="font-size:14px">Жалобы на игры</h2>
+      <div id="complaint-list"><div class="muted">Пока жалоб нет.</div></div>
+    </div>
+
+    <div class="card" style="margin:14px 0;padding:12px">
+      <h2 style="font-size:14px">Заявки на скачивание</h2>
+      <div id="dl-req-list"><div class="muted">Пока заявок нет.</div></div>
+    </div>
+
+    <div class="card" style="margin:14px 0;padding:12px">
+      <h2 style="font-size:14px">Прогресс</h2>
+      <div class="hint" style="margin-bottom:8px">Переносит твой ник, настройки и все оценки между устройствами.</div>
+      <div class="mrow" style="margin-bottom:8px">
+        <button id="btn-progress-copy">Скопировать прогресс</button>
+      </div>
+      <textarea id="progress-out" rows="2" readonly hidden></textarea>
+      <textarea id="progress-in" rows="2" placeholder="Вставь код прогресса сюда..."></textarea>
+      <div class="mrow" style="margin-top:8px">
+        <button class="primary" id="btn-progress-paste">Вставить прогресс</button>
+      </div>
+      <div class="err" id="progress-err">Код не подходит или повреждён.</div>
+    </div>
+
+    <div class="mrow">
+      <button class="primary" id="btn-settings-save">Сохранить</button>
+      <button id="btn-settings-close">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- редактор кода -->
+<div class="modal" id="code-modal">
+  <div class="mbox" style="max-width:760px">
+    <h2>Код игры: <span id="code-title"></span></h2>
+    <textarea id="code-edit" spellcheck="false"></textarea>
+    <div class="mrow" style="margin-top:10px">
+      <button class="primary" id="btn-code-save">Сохранить код</button>
+      <button id="btn-code-close">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+// ---------- база данных (вшита) ----------
+var SB={url:'https://prpxawbdowipuutfhddt.supabase.co',key:'sb_publishable_2VzcpYeo3C_KSX5CzhZS3A_aZYRB67X'};
+var dbOnline=false;
+var dbRatings={};
+var dlApproved={};
+// правила модерации: 2 плохих отзыва (1-2 звезды) за 7 дней = жалоба
+var MOD={badStars:2,minBad:2,windowMs:7*864e5,graceReadMs:3*864e5,graceSilentMs:7*864e5};
+
+function sbHeaders(){
+  return {'apikey':SB.key,'Authorization':'Bearer '+SB.key,'Content-Type':'application/json'};
+}
+async function sbGet(q){
+  var r=await fetch(SB.url+'/rest/v1/'+q,{headers:sbHeaders()});
+  if(!r.ok)throw new Error('DB '+r.status);
+  return r.json();
+}
+async function sbPost(q,body,dedupe){
+  var h=sbHeaders();
+  h['Prefer']=dedupe?'resolution=merge-deduplicate,return=representation':'return=representation';
+  var r=await fetch(SB.url+'/rest/v1/'+q,{method:'POST',headers:h,body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('DB '+r.status);
+  return r.json();
+}
+async function sbPatch(q,body){
+  var r=await fetch(SB.url+'/rest/v1/'+q,{method:'PATCH',headers:sbHeaders(),body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('DB '+r.status);
+  return true;
+}
+async function sbDelete(q){
+  var r=await fetch(SB.url+'/rest/v1/'+q,{method:'DELETE',headers:sbHeaders()});
+  if(!r.ok)throw new Error('DB '+r.status);
+  return true;
+}
+
+// ---------- хранилище ----------
+var K={games:'dh_games',nick:'dh_nick',nicks:'dh_used_nicks',set:'dh_settings',rate:'dh_ratings',flag:'dh_rated'};
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){toast('Не хватает места в хранилище');return false;}}
+var games=load(K.games,[]);
+var ratings=load(K.rate,{});
+var rated=load(K.flag,{});
+var usedNicks=load(K.nicks,[]);
+var settings=load(K.set,{theme:'black',splash:true,creator:''});
+var nick=load(K.nick,'');
+
+function persist(){save(K.games,games);save(K.rate,ratings);save(K.flag,rated);save(K.nicks,usedNicks);save(K.set,settings);save(K.nick,nick);}
+
+function migrate(){
+  if(save(K.games+'_mig','1')===false)return;
+  if(localStorage.getItem(K.games+'_mig')!=='1')return;
+  if(games.length)return;
+  var found=[];
+  for(var i=0;i<localStorage.length;i++){
+    var key=localStorage.key(i);
+    if(key===K.games||key===K.games+'_mig')continue;
+    var val;try{val=localStorage.getItem(key);}catch(e){continue;}
+    if(!val||val.length<200||val.indexOf('<')===-1)continue;
+    var obj;try{obj=JSON.parse(val);}catch(e){continue;}
+    var arr=Array.isArray(obj)?obj:[obj];
+    for(var j=0;j<arr.length;j++){
+      var it=arr[j];if(!it||typeof it!=='object')continue;
+      var code=it.code||it.html||it.content||it.data;
+      var name=it.name||it.title||'Импортированная игра';
+      if(typeof code==='string'&&code.indexOf('<')!==-1&&code.length>100)found.push({id:'mig'+i+'_'+j,name:name,author:it.author||'',code:code,added:it.added||Date.now()});
+    }
+  }
+  if(found.length){games=games.concat(found);save(K.games,games);toast('Найдено старых игр: '+found.length+' — восстановлено');}
+}
+
+// ---------- утилиты ----------
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var toastT;
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){$('toast').classList.remove('show');},2600);}
+
+function applyTheme(){document.body.setAttribute('data-theme',settings.theme||'black');}
+
+function updateBadge(){
+  var b=$('db-badge');
+  if(dbOnline){b.textContent='база: подключена ✓';b.classList.add('on');}
+  else{b.textContent='база: офлайн';b.classList.remove('on');}
+}
+
+function authorNick(){return nick||settings.creator||'';}
+function isAuthor(g){var an=authorNick();return !!an&&!!g.author&&g.author===an;}
+
+// ---------- синхронизация с базой ----------
+function isLocalId(id){return id&&id.indexOf('-')===-1;}
+
+async function syncDb(){
+  try{
+    await sbGet('users?select=id&limit=1');
+    dbOnline=true;updateBadge();
+    await pullDb();
+    await pushLocalGames();
+    await pullRatings();
+    await pullDlApproved();
+    render();
+  }catch(e){
+    dbOnline=false;updateBadge();
+  }
+}
+
+async function pullDb(){
+  var rows=await sbGet('games?select=*&order=created_at.desc');
+  var locals=games.filter(function(g){return isLocalId(g.id);});
+  games=rows.map(function(r){return {id:r.id,name:r.title,author:r.author,desc:r.description||'',code:r.code,added:r.created_at,fixed_at:r.fixed_at,complaint_read_at:r.complaint_read_at};});
+  for(var i=0;i<locals.length;i++)games.unshift(locals[i]);
+}
+
+async function pushLocalGames(){
+  var locals=games.filter(function(g){return isLocalId(g.id);});
+  for(var i=0;i<locals.length;i++){
+    var g=locals[i];
+    try{
+      var res=await sbPost('games',{title:g.name,author:g.author||'неизвестный',description:g.desc||'',code:g.code});
+      if(res&&res.length){g.id=res[0].id;g.added=res[0].created_at;delete ratings[g.id];}
+    }catch(e){}
+  }
+  persist();
+}
+
+async function pullRatings(){
+  try{
+    var rows=await sbGet('ratings?select=game_id,stars,comment,nick,created_at');
+    dbRatings={};
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i],a=dbRatings[r.game_id]||(dbRatings[r.game_id]={sum:0,count:0,list:[]});
+      a.sum+=r.stars;a.count++;
+      a.list.push({nick:r.nick,stars:r.stars,comment:r.comment,t:new Date(r.created_at).getTime()});
+    }
+  }catch(e){}
+}
+
+async function pullDlApproved(){
+  if(!nick)return;
+  try{
+    var rows=await sbGet('dl_requests?select=game_id&nick=eq.'+encodeURIComponent(nick)+'&status=eq.approved');
+    dlApproved={};
+    for(var i=0;i<rows.length;i++)dlApproved[rows[i].game_id]=true;
+  }catch(e){}
+}
+
+async function registerNick(n){
+  if(!n)return;
+  try{
+    var ex=await sbGet('users?select=id&nick=eq.'+encodeURIComponent(n));
+    if(ex.length)return 'taken';
+    await sbPost('users',{nick:n});
+    return 'ok';
+  }catch(e){return 'err';}
+}
+
+// ---------- модерация: теневой бан ----------
+function moderationState(g){
+  var res={flagged:false,blocked:false,author:isAuthor(g),badCount:0};
+  if(!dbOnline)return res;
+  var a=dbRatings[g.id];
+  if(!a)return res;
+  var now=Date.now();
+  var fixedTs=g.fixed_at?new Date(g.fixed_at).getTime():0;
+  var readTs=g.complaint_read_at?new Date(g.complaint_read_at).getTime():0;
+  var start=Math.max(fixedTs,now-MOD.windowMs);
+  var bad=a.list.filter(function(r){return r.stars<=MOD.badStars&&r.t>start;});
+  if(bad.length<MOD.minBad)return res;
+  bad.sort(function(x,y){return x.t-y.t;});
+  var complaintTs=bad[MOD.minBad-1].t;
+  var deadline=readTs?readTs+MOD.graceReadMs:complaintTs+MOD.graceSilentMs;
+  res.flagged=true;res.badCount=bad.length;res.complaintTs=complaintTs;res.deadline=deadline;res.readTs=readTs;
+  res.blocked=now>deadline;
+  return res;
+}
+
+// ---------- заставка ----------
+function runSplash(){
+  if(!settings.splash){$('splash').classList.add('hide');return;}
+  var lines=['подключение к узлу...','узел DARKHUB активен','каталог игр: '+games.length,'доступ разрешён'];
+  var box=$('splash-lines'),li=0,ci=0,out='';
+  function type(){
+    if(li>=lines.length){
+      box.innerHTML=esc(out)+'<span class="cur">█</span>';
+      setTimeout(function(){$('splash').classList.add('hide');setTimeout(function(){$('splash').style.display='none';},700);},600);
+      return;
+    }
+    out+=lines[li].charAt(ci++);
+    if(ci>lines[li].length){out+='\n';li++;ci=0;setTimeout(type,260);}
+    else setTimeout(type,26);
+    box.innerHTML=esc(out)+'<span class="cur">█</span>';
+  }
+  type();
+}
+
+// ---------- каталог ----------
+function avgStr(id){
+  var a=dbRatings[id];
+  if(!a||!a.count)return null;
+  var avg=Math.round(a.sum/a.count);
+  return {stars:'★★★★★'.slice(0,avg)+'☆☆☆☆☆'.slice(0,5-avg),avg:avg,count:a.count,
+    last:(a.list.length?a.list.reduce(function(m,r){return r.t>m.t?r:m;},a.list[0]):null)};
+}
+function render(){
+  var box=$('games-list');
+  if(!games.length){box.innerHTML='<div class="empty">Каталог пуст. Загрузи первую игру — она появится здесь (и у всех).</div>';return;}
+  box.innerHTML='<div class="grid">'+games.map(function(g){
+    var st=moderationState(g);
+    var a=avgStr(g.id),r=ratings[g.id];
+    var starsHtml='';
+    if(a)starsHtml='<div class="stars">'+a.stars+' '+a.avg+'.0 ('+a.count+')</div>'+(a.last&&a.last.comment?'<div class="comment">«'+esc(a.last.comment)+'» — '+esc(a.last.nick||'')+'</div>':'');
+    else if(r)starsHtml='<div class="stars">'+('★★★★★'.slice(0,r.stars)+'☆☆☆☆☆'.slice(0,5-r.stars))+(r.comment?' — «'+esc(r.comment)+'»':'')+'</div>';
+    else starsHtml='<div class="meta">ещё никто не оценил</div>';
+    if(st.blocked&&!st.author){
+      return '<div class="game" data-id="'+esc(g.id)+'" style="opacity:.55">'
+        +'<h3>'+esc(g.name)+'</h3>'
+        +'<div class="meta">создал: '+esc(g.author||'неизвестно')+'</div>'
+        +'<div class="stars" style="color:var(--danger)">🔒 Игра заблокирована</div>'
+        +'<div class="meta">Причина: жалобы игроков не были устранены. Доступ к игре есть только у создателя.</div>'
+        +'</div>';
+    }
+    var warn='';
+    if(st.flagged&&st.author){
+      warn='<div class="meta" style="color:var(--danger)">⚠ На игру жалобы: '+st.badCount+' плохих отзывов за неделю'+(st.blocked?' (заблокирована для игроков)':'')+'</div>';
+    }
+    return '<div class="game" data-id="'+esc(g.id)+'">'
+      +'<h3>'+esc(g.name)+'</h3>'
+      +'<div class="meta">создал: '+esc(g.author||'неизвестно')+'</div>'
+      +starsHtml+warn
+      +'<div class="row">'
+      +'<button class="primary" data-act="play">Запустить</button>'
+      +'<button data-act="dl">Скачать</button>'
+      +'<button data-act="code">Код</button>'
+      +'<button class="danger" data-act="del">Удалить</button>'
+      +'</div></div>';
+  }).join('')+'</div>';
+}
+$('games-list').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var card=e.target.closest('.game');var id=card.getAttribute('data-id');
+  var g=games.find(function(x){return x.id===id;});if(!g)return;
+  var act=b.getAttribute('data-act');
+  if(act==='play')playGame(g);
+  else if(act==='dl')doDownload(g);
+  else if(act==='del'){
+    if(!isAuthor(g)){toast('Удалять может только создатель игры');return;}
+    if(!confirm('Удалить игру «'+g.name+'»?'))return;
+    games=games.filter(function(x){return x.id!==id;});delete ratings[id];delete rated[id];persist();render();
+    if(dbOnline&&!isLocalId(id))sbDelete('games?id=eq.'+encodeURIComponent(id)).catch(function(){});
+  }
+  else if(act==='code'){
+    $('code-title').textContent=g.name;$('code-edit').value=g.code;
+    $('code-modal').classList.add('open');$('code-modal').dataset.id=id;
+  }
+});
+
+// ---------- скачивание ----------
+async function doDownload(g){
+  var st=moderationState(g);
+  if(st.blocked&&!st.author){toast('Игра заблокирована — скачивание недоступно');return;}
+  var isAuthorNow=isAuthor(g);
+  if(!isAuthorNow&&dbOnline&&!dlApproved[g.id]){
+    if(!nick){toast('Сначала задай ник в настройках ⚙');return;}
+    try{
+      await sbPost('dl_requests?on_conflict=game_id,nick',{game_id:g.id,nick:nick,status:'pending'},true);
+      toast('Заявка на скачивание отправлена создателю');
+    }catch(e){toast('Не удалось отправить заявку');}
+    return;
+  }
+  var blob=new Blob([g.code],{type:'text/html'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=g.name.replace(/[\\/:*?"<>|]/g,'_')+'.html';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+
+async function refreshDlRequests(){
+  var box=$('dl-req-list');
+  if(!dbOnline||!nick){box.innerHTML='<div class="muted">База офлайн — заявки недоступны.</div>';return;}
+  try{
+    var rows=await sbGet('dl_requests?select=*&status=eq.pending&order=created_at.desc');
+    var mine=rows.filter(function(r){
+      var g=games.find(function(x){return x.id===r.game_id;});
+      return g&&g.author===nick;
+    });
+    if(!mine.length){box.innerHTML='<div class="muted">Пока заявок нет.</div>';return;}
+    box.innerHTML=mine.map(function(r){
+      var g=games.find(function(x){return x.id===r.game_id;});
+      return '<div class="dl-req"><span style="flex:1">'+esc(r.nick)+' → «'+esc(g?g.name:'?')+'»</span><button class="primary" data-req-game="'+esc(r.game_id)+'" data-req-nick="'+esc(r.nick)+'">Одобрить</button></div>';
+    }).join('');
+  }catch(e){box.innerHTML='<div class="muted">Не удалось загрузить заявки.</div>';}
+}
+$('dl-req-list').addEventListener('click',async function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var gid=b.getAttribute('data-req-game'),nk=b.getAttribute('data-req-nick');
+  try{
+    await sbPatch('dl_requests?game_id=eq.'+encodeURIComponent(gid)+'&nick=eq.'+encodeURIComponent(nk),{status:'approved'});
+    toast('Скачивание одобрено для '+nk);
+    refreshDlRequests();
+  }catch(err){toast('Не удалось одобрить');}
+});
+
+// ---------- жалобы в настройках ----------
+function refreshComplaints(){
+  var box=$('complaint-list');
+  if(!dbOnline){box.innerHTML='<div class="muted">База офлайн — жалобы недоступны.</div>';return;}
+  if(!authorNick()){box.innerHTML='<div class="muted">Задай ник — тогда здесь появятся жалобы на твои игры.</div>';return;}
+  var flagged=games.filter(function(g){return isAuthor(g)&&moderationState(g).flagged;});
+  if(!flagged.length){box.innerHTML='<div class="muted">Жалоб нет — все игры в порядке.</div>';return;}
+  box.innerHTML=flagged.map(function(g){
+    var st=moderationState(g);
+    var status;
+    if(st.blocked)status='<span style="color:var(--danger)">🔒 игра заблокирована для игроков</span>';
+    else if(st.readTs){
+      var d=Math.ceil((st.deadline-Date.now())/864e5);
+      status='⏳ до блокировки: '+Math.max(d,0)+' дн. Исправь код, чтобы снять жалобу.';
+    } else status='⚠ Если не исправишь за 7 дней с момента жалобы — игра заблокируется автоматически.';
+    var btn=st.readTs?'':'<button class="primary" data-cl-game="'+esc(g.id)+'">Прочитал жалобу</button>';
+    return '<div class="dl-req"><span style="flex:1">«'+esc(g.name)+'» — '+status+'</span>'+btn+'</div>';
+  }).join('');
+}
+$('complaint-list').addEventListener('click',async function(e){
+  var b=e.target.closest('button');if(!b)return;
+  var gid=b.getAttribute('data-cl-game');
+  var g=games.find(function(x){return x.id===gid;});if(!g)return;
+  try{
+    var iso=new Date().toISOString();
+    await sbPatch('games?id=eq.'+encodeURIComponent(gid),{complaint_read_at:iso});
+    g.complaint_read_at=iso;
+    toast('Жалоба прочитана. У тебя 3 дня на исправление.');
+    refreshComplaints();render();
+  }catch(err){toast('Не удалось отметить жалобу');}
+});
+
+// ---------- загрузка ----------
+var up=$('upzone'),fi=$('file-input');
+up.addEventListener('click',function(){fi.click();});
+up.addEventListener('dragover',function(e){e.preventDefault();up.style.borderColor='var(--accent)';});
+up.addEventListener('dragleave',function(){up.style.borderColor='var(--border)';});
+up.addEventListener('drop',function(e){e.preventDefault();up.style.borderColor='var(--border)';if(e.dataTransfer.files.length)handleFile(e.dataTransfer.files[0]);});
+fi.addEventListener('change',function(){if(fi.files.length)handleFile(fi.files[0]);fi.value='';});
+function handleFile(f){
+  if(!/\.(html?|htm)$/i.test(f.name)){toast('Нужен файл .html');return;}
+  var fr=new FileReader();
+  fr.onload=async function(){
+    var desc=prompt('Описание игры (можно оставить пустым):','')||'';
+    var g={id:'g'+Date.now()+Math.random().toString(36).slice(2,6),name:f.name.replace(/\.html?$/i,''),author:nick||settings.creator||'неизвестный',desc:desc,code:fr.result,added:Date.now()};
+    games.push(g);persist();render();toast('Игра «'+g.name+'» загружена');
+    if(dbOnline)await pushLocalGames();
+    render();
+  };
+  fr.readAsText(f);
+}
+
+// ---------- запуск и оценка ----------
+var current=null;
+function playGame(g){
+  var st=moderationState(g);
+  if(st.blocked&&!st.author){toast('🔒 Игра заблокирована — играть нельзя');return;}
+  current=g;$('gv-title').textContent=g.name;
+  $('game-frame').srcdoc=g.code;
+  $('game-view').classList.add('open');
+}
+$('btn-exit-game').addEventListener('click',function(){
+  $('game-view').classList.remove('open');
+  $('game-frame').srcdoc='';
+  var g=current;current=null;
+  if(!g)return;
+  if(isAuthor(g))return;
+  if(rated[g.id])return;
+  openRate(g);
+});
+function openRate(g){
+  $('rate-game-name').textContent='«'+g.name+'» от '+((g.author)?g.author:'неизвестного создателя');
+  $('comment-text').value='';$('comment-field').style.display='none';
+  setStars(0);$('rate-modal').dataset.id=g.id;$('rate-modal').classList.add('open');
+}
+var picked=0;
+function setStars(n){
+  picked=n;var sp=$('starpick').children;
+  for(var i=0;i<5;i++)sp[i].className=i<n?'on':'';
+  $('comment-field').style.display=n===5?'block':'none';
+}
+$('starpick').addEventListener('click',function(e){
+  var sp=$('starpick').children;for(var i=0;i<5;i++)if(sp[i]===e.target){setStars(i+1);break;}
+});
+$('btn-rate-skip').addEventListener('click',function(){
+  var id=$('rate-modal').dataset.id;rated[id]=true;persist();
+  $('rate-modal').classList.remove('open');
+});
+$('btn-rate-save').addEventListener('click',async function(){
+  var id=$('rate-modal').dataset.id;
+  if(!picked){toast('Выбери звёзды или жми «Пропустить»');return;}
+  var comment=picked===5?($('comment-text').value||'').trim():'';
+  ratings[id]={stars:picked,comment:comment};
+  rated[id]=true;persist();$('rate-modal').classList.remove('open');render();toast('Оценка учтена. Спасибо!');
+  if(dbOnline&&nick){
+    try{
+      await sbPost('ratings?on_conflict=game_id,nick',{game_id:id,nick:nick,stars:picked,comment:comment},true);
+      await pullRatings();render();
+    }catch(e){}
+  }
+});
+
+// ---------- настройки ----------
+$('btn-settings').addEventListener('click',function(){
+  $('set-theme').value=settings.theme||'black';
+  $('set-nick').value=nick||'';
+  $('set-splash').checked=settings.splash!==false;
+  $('nick-err').style.display='none';$('progress-err').style.display='none';
+  $('progress-out').hidden=true;$('progress-out').value='';
+  refreshComplaints();
+  refreshDlRequests();
+  $('settings-modal').classList.add('open');
+});
+$('btn-settings-close').addEventListener('click',function(){$('settings-modal').classList.remove('open');});
+$('btn-settings-save').addEventListener('click',async function(){
+  var newNick=($('set-nick').value||'').trim();
+  var old=nick||'';
+  if(newNick&&newNick!==old){
+    if(usedNicks.indexOf(newNick)!==-1){$('nick-err').style.display='block';return;}
+    if(dbOnline){
+      var res=await registerNick(newNick);
+      if(res==='taken'){$('nick-err').style.display='block';return;}
+    }
+    usedNicks=usedNicks.filter(function(n){return n!==old;});
+    usedNicks.push(newNick);
+  }
+  nick=newNick;
+  settings.theme=$('set-theme').value;
+  settings.splash=$('set-splash').checked;
+  settings.creator=nick;
+  persist();applyTheme();
+  $('settings-modal').classList.remove('open');
+  toast('Настройки сохранены'+(nick?' · ник закреплён: '+nick:''));
+  if(dbOnline){await pullDlApproved();render();}
+});
+
+// ---------- прогресс: экспорт / импорт ----------
+function b64e(s){return btoa(unescape(encodeURIComponent(s)));}
+function b64d(s){return decodeURIComponent(escape(atob(s)));}
+$('btn-progress-copy').addEventListener('click',function(){
+  var data={v:1,nick:nick,settings:settings,ratings:ratings,rated:rated};
+  var code='DARKHUB:'+b64e(JSON.stringify(data));
+  var ta=$('progress-out');ta.value=code;ta.hidden=false;ta.select();
+  try{document.execCommand('copy');toast('Прогресс скопирован — сохрани код в заметки');}catch(e){toast('Код готов — скопируй вручную');}
+});
+$('btn-progress-paste').addEventListener('click',function(){
+  var raw=($('progress-in').value||'').trim();
+  $('progress-err').style.display='none';
+  if(raw.indexOf('DARKHUB:')===0)raw=raw.slice(8);
+  var data;try{data=JSON.parse(b64d(raw));}catch(e){$('progress-err').style.display='block';return;}
+  if(!data||data.v!==1){$('progress-err').style.display='block';return;}
+  ratings=data.ratings&&typeof data.ratings==='object'?data.ratings:{};
+  rated=data.rated&&typeof data.rated==='object'?data.rated:{};
+  if(data.settings&&typeof data.settings==='object'){settings=data.settings;if(!settings.theme)settings.theme='black';if(settings.splash===undefined)settings.splash=true;}
+  var newNick=(data.nick||'').trim();
+  if(newNick&&newNick!==nick){
+    if(usedNicks.indexOf(newNick)!==-1&&newNick!==nick){toast('Ник «'+newNick+'» уже занят на этом устройстве — прогресс перенесён без ника');}
+    else{usedNicks=usedNicks.filter(function(n){return n!==nick;});usedNicks.push(newNick);nick=newNick;}
+  }
+  settings.creator=nick;
+  persist();applyTheme();
+  $('settings-modal').classList.remove('open');
+  $('progress-in').value='';
+  render();toast('Прогресс перенесён!');
+});
+
+// ---------- редактор кода ----------
+$('btn-code-close').addEventListener('click',function(){$('code-modal').classList.remove('open');});
+$('btn-code-save').addEventListener('click',async function(){
+  var id=$('code-modal').dataset.id;
+  var g=games.find(function(x){return x.id===id;});
+  if(g){
+    if(!isAuthor(g)){toast('Сохранять код может только создатель игры');$('code-modal').classList.remove('open');return;}
+    g.code=$('code-edit').value;persist();toast('Код сохранён');
+    if(dbOnline&&!isLocalId(id)){
+      try{
+        var iso=new Date().toISOString();
+        await sbPatch('games?id=eq.'+encodeURIComponent(id),{code:g.code,fixed_at:iso});
+        g.fixed_at=iso;
+        toast('Исправление засчитано — жалобы по игре сброшены');
+      }catch(e){}
+    }
+  }
+  $('code-modal').classList.remove('open');
+});
+
+// ---------- старт ----------
+migrate();
+applyTheme();
+render();
+updateBadge();
+runSplash();
+syncDb();
+})();
+</script>
+</body>
+</html>
