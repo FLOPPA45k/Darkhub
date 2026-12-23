@@ -113,8 +113,10 @@ main{max-width:1000px;margin:0 auto;padding:0 20px 20px}
 #info-desc{font-size:14px;margin-bottom:12px;white-space:pre-wrap;word-break:break-word}
 #info-stats{display:flex;gap:14px;align-items:center;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
 #info-reviews{max-height:200px;overflow:auto;border-top:1px solid var(--border);padding-top:8px}
-#chatbar{position:fixed;top:0;left:0;bottom:0;width:0;overflow:hidden;background:var(--panel);border-right:1px solid var(--border);z-index:15;transition:width .25s;display:flex;flex-direction:column;padding-top:60px}
-#chatbar.open{width:280px}
+
+/* ---------- чат: уезжает целиком, без складывания ---------- */
+#chatbar{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--panel);border-right:1px solid var(--border);z-index:15;transform:translateX(-100%);transition:transform .25s ease;display:flex;flex-direction:column;padding-top:60px}
+#chatbar.open{transform:translateX(0)}
 #chat-head{padding:10px 12px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--border);white-space:nowrap}
 #chat-msgs{flex:1;overflow-y:auto;padding:10px;font-size:13px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .msg{margin-bottom:8px}
@@ -155,7 +157,7 @@ main{max-width:1000px;margin:0 auto;padding:0 20px 20px}
   main{padding:10px}
   .card{padding:12px}
   .grid{grid-template-columns:1fr}
-  #chatbar.open{width:min(280px,82vw)}
+  #chatbar{width:min(280px,82vw)}
   .mbox{padding:14px;max-height:92vh}
   .ov-bar{padding:8px 10px;gap:8px;flex-wrap:wrap}
   .ov-bar button{padding:6px 10px;font-size:12px}
@@ -319,6 +321,10 @@ main{max-width:1000px;margin:0 auto;padding:0 20px 20px}
     </div>
 
     <div class="field">
+      <label><input type="checkbox" id="set-censor" style="vertical-align:middle;margin-right:6px">Заменять маты в чате на #</label>
+    </div>
+
+    <div class="field">
       <label>Тема оформления</label>
       <select id="set-theme" style="width:100%">
         <option value="dark" selected>Тёмная (по умолчанию)</option>
@@ -448,6 +454,7 @@ var rated=load(K.flag,{});
 var usedNicks=load(K.nicks,[]);
 var settings=load(K.set,{splash:true,creator:'',theme:'dark'});
 if(!settings.theme)settings.theme='dark';
+if(settings.censor===undefined)settings.censor=true;
 var nick=load(K.nick,'');
 var nickChangedAt=load(K.nickAt,0);
 var playtime=load(K.play,{});
@@ -922,7 +929,6 @@ $('btn-info-edit').addEventListener('click',function(){
     } else toast('Карточка обновлена');
   });
 });
-
 $('btn-info-invite').addEventListener('click',function(){
   var g=games.find(function(x){return x.id===infoId;});
   if(!g||!isAuthor(g))return;
@@ -1207,6 +1213,7 @@ function handleFile(f){
     return false;
   });
 }
+
 // ---------- запуск, таймер, присутствие ----------
 var current=null, playTick=null, beatTimer=null;
 function startPlay(g){
@@ -1322,7 +1329,10 @@ var chatOpen=false,chatTimer=null;
 var BAD=['хуй','блят','бляд','сука','пизд','еба','мразь','гнида'];
 function filt(s){
   s=String(s||'');
-  for(var i=0;i<BAD.length;i++)s=s.replace(new RegExp(BAD[i],'gi'),'***');
+  if(!settings.censor)return s;
+  for(var i=0;i<BAD.length;i++){
+    s=s.replace(new RegExp(BAD[i],'gi'),function(m){return '#'.repeat(m.length);});
+  }
   return s;
 }
 function renderChat(rows){
@@ -1384,6 +1394,7 @@ async function sendChat(){
 $('btn-settings').addEventListener('click',function(){
   $('set-nick').value=nick||'';
   $('set-splash').checked=settings.splash!==false;
+  $('set-censor').checked=settings.censor!==false;
   $('set-theme').value=settings.theme||'dark';
   $('nick-err').style.display='none';
   $('progress-err').style.display='none';
@@ -1405,6 +1416,7 @@ $('btn-settings-save').addEventListener('click',async function(){
     if(res==='taken'){$('nick-err').style.display='block';return;}
   }
   settings.splash=$('set-splash').checked;
+  settings.censor=$('set-censor').checked;
   settings.theme=$('set-theme').value;
   applyTheme();
   persist();
@@ -1436,7 +1448,7 @@ async function finishLogin(data,loginNick){
   rated=data.rated&&typeof data.rated==='object'?data.rated:{};
   if(data.playtime&&typeof data.playtime==='object')playtime=data.playtime;
   if(data.favs&&typeof data.favs==='object')favs=data.favs;
-  if(data.settings&&typeof data.settings==='object'){settings=data.settings;if(settings.splash===undefined)settings.splash=true;if(!settings.theme)settings.theme='dark';}
+  if(data.settings&&typeof data.settings==='object'){settings=data.settings;if(settings.splash===undefined)settings.splash=true;if(settings.censor===undefined)settings.censor=true;if(!settings.theme)settings.theme='dark';}
   if(loginNick){
     if(dbOnline){
       try{
