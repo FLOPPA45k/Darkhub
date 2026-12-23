@@ -1260,28 +1260,26 @@ $('btn-exit-game').addEventListener('click',async function(){
   openRate(g);
 });
 
-// ---------- полный экран ----------
+// ---------- полный экран: общий, на всю платформу ----------
 var fsOn=false;
 $('btn-fs').addEventListener('click',async function(){
   try{
     if(!fsOn){
-      var el=$('game-view');
+      var el=document.documentElement;
       if(el.requestFullscreen)await el.requestFullscreen();
       else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
-      fsOn=true;
-      $('btn-fs').innerHTML=IC.fsexit;
     }else{
       if(document.exitFullscreen)await document.exitFullscreen();
       else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-      fsOn=false;
-      $('btn-fs').innerHTML=IC.fs;
     }
   }catch(e){toast('Полный экран недоступен на этом устройстве');}
 });
-document.addEventListener('fullscreenchange',function(){
-  fsOn=!!document.fullscreenElement;
+function fsChanged(){
+  fsOn=!!(document.fullscreenElement||document.webkitFullscreenElement);
   $('btn-fs').innerHTML=fsOn?IC.fsexit:IC.fs;
-});
+}
+document.addEventListener('fullscreenchange',fsChanged);
+document.addEventListener('webkitfullscreenchange',fsChanged);
 
 // ---------- оценка ----------
 function openRate(g){
