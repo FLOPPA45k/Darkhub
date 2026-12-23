@@ -540,7 +540,12 @@ async function pushLocalGames(){
     try{
       var res=await sbPost('games',{title:g.name,author:g.author||'неизвестный',description:g.desc||'',code:g.code,category:g.cat||'Разное',tags:g.tags||'',dev:g.dev||'both'});
       if(res&&res.length){g.id=res[0].id;g.added=res[0].created_at;g.plays=0;delete ratings[g.id];}
-    }catch(e){}
+    }catch(e){
+      try{
+        var res2=await sbPost('games',{title:g.name,author:g.author||'неизвестный',description:g.desc||'',code:g.code});
+        if(res2&&res2.length){g.id=res2[0].id;g.added=res2[0].created_at;g.plays=0;delete ratings[g.id];}
+      }catch(e2){}
+    }
   }
   persist();
 }
@@ -892,7 +897,6 @@ $('btn-info-dl').addEventListener('click',function(){var g=games.find(function(x
 $('btn-info-invite').addEventListener('click',function(){
   var g=games.find(function(x){return x.id===infoId;});
   if(!g||!isAuthor(g))return;
-  if(t===undefined)return;
   if(!dbOnline){toast('Нет связи');return;}
   fmShow({title:'Пригласить в команду',text:'Игра «'+g.name+'». Введи ник со-разработчика:',fields:[{key:'nick',label:'Ник',max:24}]},async function(v){
     var t=(v.nick||'').trim();
@@ -1047,7 +1051,6 @@ function handleFile(f){
     ]
   },function(v){
     var name=(v.name||'').trim()||def;
-    fmShow({title:'Читаем файл...',text:'Файл «'+f.name+'» загружается в игру «'+name+'».',fields:[]},function(){});
     fmClose();
     var fr=new FileReader();
     fr.onload=async function(){
@@ -1267,23 +1270,20 @@ $('btn-progress-paste').addEventListener('click',async function(){
   var data;try{data=JSON.parse(b64d(raw));}catch(e){$('progress-err').style.display='block';return;}
   if(!data||(data.v!==1&&data.v!==2&&data.v!==3&&data.v!==4&&data.v!==5)){$('progress-err').style.display='block';return;}
   var loginNick=data.nick?String(data.nick).trim():'';
-  if(loginNick&&dbOnline){
-    var res=await registerNick(loginNick);
-    if(res==='taken'&&loginNick!==nick){
-      fmConfirm('Ник занят','Ник «'+loginNick+'» уже зарегистрирован в узле другим игроком. Войти с новым ником, а прогресс (оценки, время, тема) перенести?',function(){
-        finishLogin(data,'');
-      });
-      return;
-    }
-  }
-  finishLogin(data,loginNick);
+  await finishLogin(data,loginNick);
 });
-function finishLogin(data,loginNick){
+async function finishLogin(data,loginNick){
   ratings=data.ratings&&typeof data.ratings==='object'?data.ratings:{};
   rated=data.rated&&typeof data.rated==='object'?data.rated:{};
   if(data.playtime&&typeof data.playtime==='object')playtime=data.playtime;
   if(data.settings&&typeof data.settings==='object'){settings=data.settings;if(settings.splash===undefined)settings.splash=true;if(!settings.theme)settings.theme='dark';}
   if(loginNick){
+    if(dbOnline){
+      try{
+        var ex=await sbGet('users?select=id&nick=eq.'+eq(loginNick));
+        if(!ex.length)await sbPost('users',{nick:loginNick});
+      }catch(e){}
+    }
     if(usedNicks.indexOf(loginNick)===-1)usedNicks.push(loginNick);
     nick=loginNick;
   }
