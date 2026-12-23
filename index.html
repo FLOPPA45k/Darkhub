@@ -1227,7 +1227,13 @@ function startPlay(g){
   playTick=setInterval(function(){ if(current){playtime[current.id]=(playtime[current.id]||0)+1;} },1000);
   if(dbOnline&&!isLocalId(g.id)){
     g.plays=(g.plays||0)+1;
-    sbRpc('inc_plays',{g:g.id}).catch(function(){});
+        (async function(){
+      try{
+        var rows=await sbGet('games?id=eq.'+encodeURIComponent(g.id)+'&select=plays');
+        var p=((rows[0]&&rows[0].plays)||0)+1;
+        await sbPatch('games?id=eq.'+encodeURIComponent(g.id),{plays:p});
+      }catch(e){}
+    })();
     presenceBeat(g,true);
     if(beatTimer)clearInterval(beatTimer);
     beatTimer=setInterval(function(){ if(current)presenceBeat(current,true); else {clearInterval(beatTimer);beatTimer=null;} },20000);
