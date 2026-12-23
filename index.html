@@ -29,9 +29,11 @@ input,textarea,select{font-family:inherit;background:var(--panel2);color:var(--t
 input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 
 /* ---------- вкладки ---------- */
-.tabs{display:flex;gap:6px;max-width:1000px;margin:0 auto;padding:12px 20px 0}
-.tab{border-radius:10px 10px 0 0;border-bottom-color:var(--panel);padding:8px 18px;font-size:14px;color:var(--muted)}
-.tab.on{color:var(--accent);border-color:var(--accent);border-bottom-color:var(--bg);font-weight:700}
+.tabs{display:flex;gap:8px;max-width:1000px;margin:0 auto;padding:12px 20px 0}
+.tab{position:relative;margin-bottom:-12px;border:none;border-radius:10px 10px 0 0;padding:8px 18px 12px;font-size:14px;color:var(--muted);background:transparent;transition:color .15s}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--panel);color:var(--accent);font-weight:700;z-index:1}
+.tab.on::before{content:'';position:absolute;top:0;left:0;right:0;bottom:12px;border:1px solid var(--border);border-bottom:none;border-radius:10px 10px 0 0;pointer-events:none}
 .tabpage{display:none}
 .tabpage.on{display:block;animation:pageIn .28s ease}
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -49,7 +51,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--accent)}
 ::-webkit-scrollbar-thumb:hover{background:var(--accent);box-shadow:var(--glow)}
 *{scrollbar-width:thin;scrollbar-color:var(--accent-dim) var(--bg)}
 
-main{max-width:1000px;margin:0 auto;padding:20px}
+main{max-width:1000px;margin:0 auto;padding:0 20px 20px}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
 .card h2{margin:0 0 10px;font-size:16px;color:var(--accent)}
 .upzone{border:2px dashed var(--border);border-radius:12px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .2s}
@@ -133,11 +135,11 @@ main{max-width:1000px;margin:0 auto;padding:20px}
 #form-text{font-size:14px;margin:0 0 12px;white-space:pre-wrap}
 
 /* ---------- темы ---------- */
-body.theme-pink{
+:root.theme-pink{
   --bg:#1c0a15;--panel:#28101d;--panel2:#341625;--text:#ffe9f4;--muted:#c98fae;
   --accent:#ff4fa3;--accent-dim:#a3265e;--border:#452033;--glow:0 0 12px rgba(255,79,163,.5);
 }
-body.theme-white{
+:root.theme-white{
   --bg:#f2f2f2;--panel:#ffffff;--panel2:#e9e9e9;--text:#171717;--muted:#6d6d6d;
   --accent:#0c8f3f;--accent-dim:#0a6e31;--border:#dcdcdc;--glow:0 0 8px rgba(12,143,63,.35);
 }
@@ -149,7 +151,8 @@ body.theme-white{
   .logo small{font-size:9px}
   #whoami{font-size:11px}
   .tabs{padding:8px 10px 0}
-  .tab{padding:7px 12px;font-size:12px}
+  .tab{padding:7px 12px 10px;margin-bottom:-10px;font-size:12px}
+.tab.on::before{bottom:10px}
   main{padding:10px}
   .card{padding:12px}
   .grid{grid-template-columns:1fr}
@@ -493,9 +496,13 @@ function updateNet(){
 function updateWhoami(){$('whoami').innerHTML=nick?'ты: <b>'+esc(nick)+'</b>':'';}
 
 function applyTheme(){
+  document.documentElement.classList.remove('theme-pink','theme-white');
   document.body.classList.remove('theme-pink','theme-white');
   var t=settings.theme;
-  if(t==='pink'||t==='white')document.body.classList.add('theme-'+t);
+  if(t==='pink'||t==='white'){
+    document.documentElement.classList.add('theme-'+t);
+    document.body.classList.add('theme-'+t);
+  }
 }
 
 function authorNick(){return nick||settings.creator||'';}
