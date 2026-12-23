@@ -784,7 +784,6 @@ function runSplash(){
   }
   type();
 }
-
 // ---------- каталог ----------
 function avgOf(id){
   var a=dbRatings[id];
@@ -811,8 +810,7 @@ function visibleGames(){
 }
 function cnt(c){
   if(c==='Все')return games.length;
-  if(c==='Новые')return Math.min(games.length,12);
-  if(c==='Популярные')return Math.min(games.length,12);
+  if(c==='Новые'||c==='Популярные')return Math.min(games.length,12);
   return games.filter(function(g){return (g.cat||'Разное')===c;}).length;
 }
 function render(){
@@ -930,7 +928,7 @@ $('btn-info-update').addEventListener('click',function(){
   if(!g||!isAuthor(g))return;
   $('update-input').value='';$('update-input').click();
 });
-$('update-input').addEventListener('change',async function(){
+$('update-input').addEventListener('change',function(){
   var f=this.files[0];this.value='';
   if(!f)return;
   var g=games.find(function(x){return x.id===infoId;});
@@ -944,7 +942,7 @@ $('update-input').addEventListener('change',async function(){
         var iso=new Date().toISOString();
         await sbPatch('games?id=eq.'+encodeURIComponent(g.id),{code:g.code,fixed_at:iso});
         g.fixed_at=iso;
-        toast('Игра обновлена — новую версию видят все, у со-разработчиков она «скачалась» сама');
+        toast('Игра обновлена — новую версию видят все');
       }catch(e){toast('Обновлено локально, база недоступна');}
     } else toast('Игра обновлена');
   };
@@ -1068,6 +1066,9 @@ function handleFile(f){
 var current=null, playTick=null, beatTimer=null;
 function startPlay(g){
   current=g;$('gv-title').textContent=g.name;
+  $('game-frame').setAttribute('sandbox',
+    isEditor(g)?'allow-scripts allow-forms allow-pointer-lock allow-same-origin'
+              :'allow-scripts allow-forms allow-pointer-lock');
   $('game-frame').srcdoc=g.code;
   $('game-view').classList.add('open');
   if(playTick)clearInterval(playTick);
