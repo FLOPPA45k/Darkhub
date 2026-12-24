@@ -1171,77 +1171,145 @@ $('update-input').addEventListener('change',function(){
   fr.readAsText(f);
 });
 
-// ---------- обложки: окно обрезки ----------
+// ---------- обложки: окно обрезки (улучшенное) ----------
 var COVER_RATIO=3/4; // ширина : высота обложки
 function openCrop(src,onDone){
   var ov=document.createElement('div');
   ov.className='crop-ov';
   ov.innerHTML='<div class="crop-box">'
-    +'<div class="crop-title">Выдели область обложки мышкой</div>'
+    +'<div class="crop-title">Обложка: тащи рамку мышкой, тяни за уголки</div>'
     +'<canvas id="cropCv"></canvas>'
-    +'<div class="crop-hint">Пропорции обложки сохраняются автоматически — вытянуто не выйдет.</div>'
+    +'<div class="crop-hint">Пропорции держатся сами. Сдвинуть — тащи за центр, изменить — за уголок.</div>'
     +'<div class="crop-actions">'
+    +'<button id="cropWide">На всю ширину</button>'
+    +'<button id="cropTall">На всю высоту</button>'
     +'<button id="cropNo">Отмена</button>'
-    +'<button class="primary" id="cropOk">Обрезать и сохранить</button>'
+    +'<button class="primary" id="cropOk">Готово</button>'
     +'</div></div>';
   document.body.appendChild(ov);
 
   var cv=ov.querySelector('#cropCv'),ctx=cv.getContext('2d');
   var img=new Image();
   var cw=0,ch=0,scale=1,sel={x:0,y:0,w:0,h:0};
+  var HAND=12; // размер зоны захвата уголка в пикселях
 
   img.onload=function(){
-    var maxW=Math.min(560,window.innerWidth*0.86);
-    scale=Math.min(maxW/img.width,420/img.height,1);
+    var maxW=Math.min(620,window.innerWidth*0.88);
+    scale=Math.min(maxW/img.width,440/img.height,1);
     cw=Math.round(img.width*scale);ch=Math.round(img.height*scale);
     cv.width=cw;cv.height=ch;
-    sel={x:cw*0.05,y:ch*0.05,w:cw*0.9,h:Math.min(ch*0.9,cw*0.9/COVER_RATIO)};
-    clampSel();draw();
+    fitWide();
   };
   img.src=src;
 
   function clampSel(){
-    if(sel.x<0)sel.x=0;if(sel.y<0)sel.y=0;
-    if(sel.x+sel.w>cw)sel.w=cw-sel.x;
-    if(sel.y+sel.h>ch)sel.h=ch-sel.y;
+    if(sel.w>cw)sel.w=cw;
+    if(sel.h>ch)sel.h=ch;
+    if(sel.x<0)sel.x=0;
+    if(sel.y<0)sel.y=0;
+    if(sel.x+sel.w>cw)sel.x=cw-sel.w;
+    if(sel.y+sel.h>ch)sel.y=ch-sel.h;
+    if(sel.w<20){sel.w=20;sel.h=20/COVER_RATIO;clampSel();}
+  }
+  function fitWide(){ // рамка на всю ширину
+    var w=cw,h=w/COVER_RATIO;
+    if(h>ch){h=ch;w=h*COVER_RATIO;}
+    sel={x:(cw-w)/2,y:(ch-h)/2,w:w,h:h};
+    draw();
+  }
+  function fitTall(){ // рамка на всю высоту
+    var h=ch,w=h*COVER_RATIO;
+    if(w>cw){w=cw;h=w/COVER_RATIO;}
+    sel={x:(cw-w)/2,y:(ch-h)/2,w:w,h:h};
+    draw();
   }
   function draw(){
+    ctx.clearRect(0,0,cw,ch);
     ctx.drawImage(img,0,0,cw,ch);
     ctx.fillStyle='rgba(0,0,0,.55)';
     ctx.fillRect(0,0,cw,sel.y);
     ctx.fillRect(0,sel.y+sel.h,cw,ch-sel.y-sel.h);
     ctx.fillRect(0,sel.y,sel.x,sel.h);
     ctx.fillRect(sel.x+sel.w,sel.y,cw-sel.x-sel.w,sel.h);
-    ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#39ff14';
-    ctx.lineWidth=2;
-    ctx.strokeRect(sel.x,sel.y,sel.w,sel.h);
+    var acc=getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#39ff14';
+    ctx.strokeStyle=acc;ctx.lineWidth=2;
+    ctx.strokeRect(sel.x+.5,sel.y+.5,sel.w,sel.h);
+    // сетка третей — помогает кадрировать
+    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;
+    for(var i=1;i<3;i++){
+      ctx.beginPath();
+      ctx.moveTo(sel.x+sel.w*i/3,sel.y);ctx.lineTo(sel.x+sel.w*i/3,sel.y+sel.h);
+      ctx.moveTo(sel.x,sel.y+sel.h*i/3);ctx.lineTo(sel.x+sel.w,sel.y+sel.h*i/3);
+      ctx.stroke();
+    }
+    // белые уголки-ручки
+    ctx.fillStyle='#fff';
+    [[sel.x,sel.y],[sel.x+sel.w,sel.y],[sel.x,sel.y+sel.h],[sel.x+sel.w,sel.y+sel.h]].forEach(function(p){
+      ctx.fillRect(p[0]-5,p[1]-5,10,10);
+    });
+  }
+
+  // где курсор: 'move' внутри рамки, 'nw/ne/sw/se' на уголке, '' мимо
+  function hit(x,y){
+    var m=HAND;
+    if(Math.abs(x-sel.x)<m&&Math.abs(y-sel.y)<m)return 'nw';
+    if(Math.abs(x-(sel.x+sel.w))<m&&Math.abs(y-sel.y)<m)return 'ne';
+    if(Math.abs(x-sel.x)<m&&Math.abs(y-(sel.y+sel.h))<m)return 'sw';
+    if(Math.abs(x-(sel.x+sel.w))<m&&Math.abs(y-(sel.y+sel.h))<m)return 'se';
+    if(x>sel.x&&x<sel.x+sel.w&&y>sel.y&&y<sel.y+sel.h)return 'move';
+    return '';
+  }
+  function cursorFor(mode){
+    cv.style.cursor=mode==='move'?'grab':mode?mode==='nw'||mode==='se'?'nwse-resize':'nesw-resize':'default';
   }
 
   var drag=null;
   cv.addEventListener('pointerdown',function(e){
     var r=cv.getBoundingClientRect();
-    var x0=Math.max(0,Math.min(cw,e.clientX-r.left));
-    var y0=Math.max(0,Math.min(ch,e.clientY-r.top));
-    drag={x0:x0,y0:y0};
+    var x=Math.max(0,Math.min(cw,e.clientX-r.left));
+    var y=Math.max(0,Math.min(ch,e.clientY-r.top));
+    var mode=hit(x,y);
+    if(!mode)return;
+    drag={mode:mode,sx:x,sy:y,sel:{x:sel.x,y:sel.y,w:sel.w,h:sel.h}};
     cv.setPointerCapture(e.pointerId);
+    e.preventDefault();
   });
   cv.addEventListener('pointermove',function(e){
-    if(!drag)return;
     var r=cv.getBoundingClientRect();
-    var x1=Math.max(0,Math.min(cw,e.clientX-r.left));
-    var y1=Math.max(0,Math.min(ch,e.clientY-r.top));
-    var w=x1-drag.x0,h=y1-drag.y0;
-    // держим пропорции: подгоняем ту сторону, что «убежала» сильнее
-    if(Math.abs(h*COVER_RATIO)>Math.abs(w))w=(w<0?-1:1)*Math.abs(h)*COVER_RATIO;
-    else h=(h<0?-1:1)*Math.abs(w)/COVER_RATIO;
-    sel={x:Math.min(drag.x0,drag.x0+w),y:Math.min(drag.y0,drag.y0+h),w:Math.abs(w),h:Math.abs(h)};
-    if(sel.x<0){sel.w+=sel.x;sel.x=0;}
-    if(sel.y<0){sel.h+=sel.y;sel.y=0;}
+    var x=Math.max(0,Math.min(cw,e.clientX-r.left));
+    var y=Math.max(0,Math.min(ch,e.clientY-r.top));
+    if(!drag){cursorFor(hit(x,y));return;}
+    var dx=x-drag.sx,dy=y-drag.sy;
+    if(drag.mode==='move'){
+      sel.x=Math.max(0,Math.min(cw-sel.w,drag.sel.x+dx));
+      sel.y=Math.max(0,Math.min(ch-sel.h,drag.sel.y+dy));
+    }else{
+      // тянем уголок: пропорции сохраняем по более «убежавшей» стороне
+      var sign=drag.mode==='nw'||drag.mode==='sw'?-1:1;
+      var w=drag.sel.w+sign*dx;
+      if(w<20)w=20;
+      if(w>cw)w=cw;
+      var h=w/COVER_RATIO;
+      if(h>ch)h=ch;
+      w=h*COVER_RATIO;
+      var anchor=drag.sel;
+      if(drag.mode==='nw'||drag.mode==='sw'){sel.x=anchor.x+anchor.w-w;sel.w=w;}
+      else{sel.x=anchor.x;sel.w=w;}
+      if(drag.mode==='nw'||drag.mode==='ne'){sel.y=anchor.y+anchor.h-h;sel.h=h;}
+      else{sel.y=anchor.y;sel.h=h;}
+      if(sel.x<0)sel.x=0;
+      if(sel.y<0)sel.y=0;
+    }
     clampSel();draw();
   });
+  function endDrag(){drag=null;}
+  cv.addEventListener('pointerup',endDrag);
+  cv.addEventListener('pointercancel',endDrag);
 
+  ov.querySelector('#cropWide').addEventListener('click',fitWide);
+  ov.querySelector('#cropTall').addEventListener('click',fitTall);
   ov.querySelector('#cropOk').addEventListener('click',function(){
-    if(sel.w<10||sel.h<10){toast('Выдели область покрупнее');return;}
+    if(sel.w<20){toast('Рамка слишком маленькая');return;}
     var out=document.createElement('canvas');
     out.width=560;out.height=Math.round(560/COVER_RATIO);
     out.getContext('2d').drawImage(img,
