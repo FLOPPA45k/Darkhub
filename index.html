@@ -76,8 +76,9 @@ main{max-width:1000px;margin:0 auto;padding:0 20px 20px}
 .bell-btn svg{width:18px;height:18px;display:block}
 .bell-btn:hover{transform:scale(1.15)}
 .bell-btn.on{color:var(--accent);filter:drop-shadow(0 0 6px rgba(57,255,20,.6))}
-/* ---------- обложки карточек ---------- */
-.gcover{height:110px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;color:rgba(255,255,255,.85);letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+/* ---------- обложки карточек: мягкая кайма вместо резких краёв ---------- */
+.gcover{position:relative;height:110px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;color:rgba(255,255,255,.85);letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.gcover::after{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 14px 8px rgba(0,0,0,.35)}
 .gcover img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* ---------- вкладки внутри карточки игры ---------- */
@@ -180,7 +181,7 @@ body.gfx-low .tabpage{animation:none}
   #whoami{font-size:11px}
   .tabs{padding:8px 10px 0}
   .tab{padding:7px 12px 10px;margin-bottom:-10px;font-size:12px}
-.tab.on::before{bottom:10px}
+  .tab.on::before{bottom:10px}
   main{padding:10px}
   .card{padding:12px}
   .grid{grid-template-columns:1fr}
