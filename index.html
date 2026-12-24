@@ -57,9 +57,9 @@ main{max-width:1000px;margin:0 auto;padding:0 20px 20px}
 .upzone{border:2px dashed var(--border);border-radius:12px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .2s}
 .upzone:hover{border-color:var(--accent);color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.game{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .15s,transform .15s}
+.game{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;padding-top:46px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:border-color .15s,transform .15s}
 .game:hover{border-color:var(--accent);transform:translateY(-2px)}
-.game h3{margin:0;font-size:16px;word-break:break-word;padding-right:30px}
+.game h3{margin:0;font-size:16px;word-break:break-word}
 .game .meta{color:var(--muted);font-size:12px}
 .game .stars{color:var(--accent);font-size:15px;letter-spacing:2px}
 .empty{color:var(--muted);text-align:center;padding:30px;border:1px dashed var(--border);border-radius:12px}
@@ -81,7 +81,7 @@ main{max-width:1000px;margin:0 auto;padding:0 20px 20px}
 .gcover img{width:100%;height:100%;object-fit:cover;display:block}
 
 /* ---------- вкладки внутри карточки игры ---------- */
-.card-tabs{display:flex;gap:6px;margin:12px 0 10px;flex-wrap:wrap}
+.card-tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
 .ctab{padding:6px 12px;border-radius:20px;font-size:12px;background:var(--panel2);color:var(--muted);border:1px solid var(--border)}
 .ctab.on{color:var(--accent);border-color:var(--accent);box-shadow:var(--glow)}
 .ctab-pane{display:none}
@@ -93,7 +93,7 @@ main{max-width:1000px;margin:0 auto;padding:0 20px 20px}
 .crop-title{color:var(--accent);font-weight:700;margin-bottom:10px;font-size:14px}
 .crop-box canvas{max-width:100%;border-radius:8px;cursor:crosshair;touch-action:none;display:block}
 .crop-hint{font-size:12px;color:var(--muted);margin-top:6px}
-.crop-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.crop-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 
 /* ---------- низкое качество графики: без анимаций вкладок ---------- */
 body.gfx-low .tabpage{animation:none}
@@ -492,10 +492,6 @@ async function sbDelete(q){
   if(!r.ok)throw new Error('DB '+r.status);
   return true;
 }
-async function sbRpc(name,body){
-  var r=await fetch(SB.url+'/rest/v1/rpc/'+name,{method:'POST',headers:sbHeaders(),body:JSON.stringify(body)});
-  if(!r.ok)throw new Error('RPC '+r.status);
-}
 
 // ---------- хранилище ----------
 var K={games:'dh_games',nick:'dh_nick',nicks:'dh_used_nicks',set:'dh_settings',rate:'dh_ratings',flag:'dh_rated',nickAt:'dh_nick_changed_at',play:'dh_playtime',seen:'dh_seen',fav:'dh_favs',subs:'dh_subs'};
@@ -621,6 +617,7 @@ function pushGfx(){
 function authorNick(){return nick||settings.creator||'';}
 function isAuthor(g){var an=authorNick();return !!an&&!!g.author&&g.author===an;}
 function isEditor(g){return isAuthor(g)||(nick&&!!(collabAccepted[g.id]||[]).find(function(n){return n===nick;}));}
+
 // ---------- вкладки и бейджи ----------
 var activeTab='catalog';
 function switchTab(name){
@@ -930,6 +927,7 @@ $('btn-fr-add').addEventListener('click',function(){
   var inp=$('fr-add-input');
   addFriend(inp.value);inp.value='';
 });
+
 // ---------- нормализация старых категорий ----------
 games.forEach(function(g){if(g.cat==='Разное')g.cat='';});
 
@@ -1171,8 +1169,8 @@ $('update-input').addEventListener('change',function(){
   fr.readAsText(f);
 });
 
-// ---------- обложки: окно обрезки (улучшенное) ----------
-var COVER_RATIO=16/9; // ширина : высота обложки — горизонтальная, как широкий экран
+// ---------- обложки: окно обрезки (удобное) ----------
+var COVER_RATIO=16/9; // ширина : высота обложки — горизонтальная
 function openCrop(src,onDone){
   var ov=document.createElement('div');
   ov.className='crop-ov';
@@ -1260,7 +1258,7 @@ function openCrop(src,onDone){
     return '';
   }
   function cursorFor(mode){
-    cv.style.cursor=mode==='move'?'grab':mode?mode==='nw'||mode==='se'?'nwse-resize':'nesw-resize':'default';
+    cv.style.cursor=mode==='move'?'grab':mode?(mode==='nw'||mode==='se')?'nwse-resize':'nesw-resize':'default';
   }
 
   var drag=null;
@@ -1285,7 +1283,7 @@ function openCrop(src,onDone){
       sel.y=Math.max(0,Math.min(ch-sel.h,drag.sel.y+dy));
     }else{
       // тянем уголок: пропорции сохраняем по более «убежавшей» стороне
-      var sign=drag.mode==='nw'||drag.mode==='sw'?-1:1;
+      var sign=(drag.mode==='nw'||drag.mode==='sw')?-1:1;
       var w=drag.sel.w+sign*dx;
       if(w<20)w=20;
       if(w>cw)w=cw;
@@ -1455,6 +1453,7 @@ function runSplash(){
   }
   type();
 }
+
 // ---------- скачивание ----------
 async function doDownload(g){
   var st=moderationState(g);
@@ -1610,6 +1609,7 @@ function handleFile(f){
   cw.appendChild(cbtn);
   $('form-body').appendChild(cw);
 }
+
 // ---------- запуск, таймер, присутствие ----------
 var current=null, playTick=null, beatTimer=null;
 function startPlay(g){
@@ -1726,6 +1726,7 @@ $('btn-rate-save').addEventListener('click',async function(){
     await pullRatings();render();
   }
 });
+
 // ---------- чат ----------
 var chatOpen=false,chatTimer=null;
 var BAD=['хуй','блят','бляд','сука','пизд','еба','мразь','гнида'];
@@ -1742,7 +1743,8 @@ function renderChat(rows){
   if(!rows.length){box.innerHTML='<div class="muted">Чат пуст — напиши первым.</div>';return;}
   box.innerHTML=rows.map(function(r){
     var t=new Date(r.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-    return '<div class="msg"><span class="mn">'+esc(r.nick)+'</span> <span class="mt">'+t+'</span><div>'+esc(r.text)+'</div></div>';
+    // цензура применяется при показе — по настройке того, кто читает
+    return '<div class="msg"><span class="mn">'+esc(r.nick)+'</span> <span class="mt">'+t+'</span><div>'+esc(filt(r.text))+'</div></div>';
   }).join('');
   box.scrollTop=box.scrollHeight;
 }
@@ -1788,7 +1790,8 @@ async function sendChat(){
   if(!nick){toast('Сначала ник');return;}
   if(!dbOnline){toast('Нет связи — чат недоступен');return;}
   $('chat-input').value='';
-  try{await sbPost('chat',{nick:nick,text:filt(t).slice(0,200)});pullChat();}
+  // в базу текст уходит сырым — цензуру каждый видит свою
+  try{await sbPost('chat',{nick:nick,text:t.slice(0,200)});pullChat();}
   catch(e){toast('Сообщение не отправилось');}
 }
 
@@ -1828,6 +1831,7 @@ $('btn-settings-save').addEventListener('click',async function(){
   persist();
   $('settings-modal').classList.remove('open');
   toast('Настройки сохранены');
+  if(chatOpen)pullChat(); // перерисовать чат с новой цензурой
   if(dbOnline){await pullDlApproved();render();}
 });
 
