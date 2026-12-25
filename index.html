@@ -79,7 +79,7 @@ main{max-width:1000px;margin:0 auto;padding:0 20px 20px}
 .bell-btn svg{width:18px;height:18px;display:block}
 .bell-btn:hover{transform:scale(1.15)}
 .bell-btn.on{color:var(--accent);filter:drop-shadow(0 0 6px rgba(57,255,20,.6))}
-/* ---------- обложки карточек: мягкая кайма вместо резких краёв ---------- */
+/* ---------- обложки карточек ---------- */
 .gcover{position:relative;height:110px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;color:rgba(255,255,255,.85);letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
 .gcover::after{content:'';position:absolute;inset:0;border-radius:8px;pointer-events:none;box-shadow:inset 0 0 14px 8px rgba(0,0,0,.35)}
 .gcover img{width:100%;height:100%;object-fit:cover;display:block}
@@ -99,10 +99,10 @@ main{max-width:1000px;margin:0 auto;padding:0 20px 20px}
 .crop-hint{font-size:12px;color:var(--muted);margin-top:6px}
 .crop-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 
-/* ---------- низкое качество графики: без анимаций вкладок ---------- */
+/* ---------- низкое качество графики ---------- */
 body.gfx-low .tabpage{animation:none}
 
-/* ---------- оверлей игры: плавное открытие ---------- */
+/* ---------- оверлей игры ---------- */
 .overlay{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .22s ease}
 .overlay.open{opacity:1;visibility:visible}
 .ov-bar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border)}
@@ -110,7 +110,7 @@ body.gfx-low .tabpage{animation:none}
 #game-frame{flex:1;border:0;width:100%;background:#000;transform:scale(.97);opacity:.4;transition:transform .26s cubic-bezier(.2,.8,.3,1.05),opacity .26s ease}
 .overlay.open #game-frame{transform:scale(1);opacity:1}
 
-/* ---------- модалки: вылет из маленькой в большую ---------- */
+/* ---------- модалки ---------- */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:opacity .18s ease}
 .modal.open{opacity:1;visibility:visible}
 .mbox{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;transform:scale(.88) translateY(16px);transition:transform .22s cubic-bezier(.2,.9,.3,1.12)}
@@ -145,12 +145,28 @@ body.gfx-low .tabpage{animation:none}
 #info-stats{display:flex;gap:14px;align-items:center;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
 #info-reviews{max-height:200px;overflow:auto;border-top:1px solid var(--border);padding-top:8px}
 
-/* ---------- чат: уезжает целиком, без складывания ---------- */
+/* ---------- отзывы с голосами ---------- */
+.review .votes{display:flex;gap:8px;margin-top:6px}
+.vote-btn{padding:3px 10px;border-radius:16px;font-size:12px;background:var(--panel2);border:1px solid var(--border);color:var(--muted)}
+.vote-btn.on{color:var(--accent);border-color:var(--accent);box-shadow:var(--glow)}
+.vote-btn svg{vertical-align:-2px}
+
+/* ---------- профиль игрока ---------- */
+.pr-ava{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:#000;flex:none}
+[data-nick]{cursor:pointer}
+[data-nick]:hover{text-decoration:underline}
+#pr-bio-view{font-size:14px;white-space:pre-wrap;margin:6px 0}
+.pstat{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
+
+/* ---------- чат ---------- */
 #chatbar{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--panel);border-right:1px solid var(--border);z-index:15;transform:translateX(-100%);transition:transform .25s ease;display:flex;flex-direction:column;padding-top:60px}
 #chatbar.open{transform:translateX(0)}
 #chat-head{padding:10px 12px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--border);white-space:nowrap}
 #chat-msgs{flex:1;overflow-y:auto;padding:10px;font-size:13px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .msg{margin-bottom:8px}
+.msg{display:flex;gap:8px;align-items:flex-start}
+.mava{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0;margin-top:2px}
+.mbody{flex:1;min-width:0}
 .msg .mn{color:var(--accent);font-weight:700}
 .msg .mt{color:var(--muted);font-size:11px}
 #chat-foot{display:flex;gap:6px;padding:8px;border-top:1px solid var(--border)}
@@ -196,9 +212,18 @@ body.gfx-low .tabpage{animation:none}
   #progress-out,#progress-in{font-size:11px}
   #code-edit{font-size:11px}
 }
+
+#pr-games .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+#pr-games .game{padding:8px;border-radius:8px;min-height:0}
+#pr-games .game h3{font-size:12px;margin:0 0 3px}
+#pr-games .game .meta{font-size:10px}
+
 </style>
 </head>
 <body>
+<div class="topbar">
+  <span id="clock" style="opacity:.7;font-size:12px"></span>
+</div>
 
 <div id="splash"><div id="splash-title">DARKHUB</div><div id="splash-lines"></div></div>
 
@@ -230,7 +255,7 @@ body.gfx-low .tabpage{animation:none}
   <section id="tab-catalog" class="tabpage on">
     <div class="card">
       <h2>Загрузить игру</h2>
-      <div class="upzone" id="upzone">Нажми или перетащи сюда файл игры (.html)</div>
+      <div class="upzone" id="upzone">Нажми или перетащи сюда файл игры (.html). Библиотеки подключай полными ссылками с CDN (https://cdn.jsdelivr.net/...) — локальные пути не работают.</div>
       <input type="file" id="file-input" accept=".html,.htm" hidden>
     </div>
     <div class="card">
@@ -267,15 +292,16 @@ body.gfx-low .tabpage{animation:none}
     <div class="title" id="gv-title"></div>
     <button id="btn-fs" title="Полный экран"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
-  <iframe id="game-frame" sandbox="allow-scripts allow-forms allow-pointer-lock"></iframe>
+  <iframe id="game-frame" sandbox="allow-scripts allow-forms allow-pointer-lock allow-same-origin"></iframe>
 </div>
 
 <div class="modal" id="info-modal">
   <div class="mbox">
     <h2 id="info-title"></h2>
-    <div class="card-tabs" id="info-tabs" style="display:none">
+    <div class="card-tabs" id="info-tabs">
       <button class="ctab on" data-tab="about">Обзор</button>
-      <button class="ctab" data-tab="dev">Разработка</button>
+      <button class="ctab" data-tab="rev">Отзывы</button>
+      <button class="ctab" data-tab="dev" id="ctab-dev" style="display:none">Разработка</button>
     </div>
     <div class="ctab-pane on" id="pane-about">
       <div id="info-author"></div>
@@ -283,6 +309,7 @@ body.gfx-low .tabpage{animation:none}
       <div id="info-stats"></div>
       <div id="info-reviews"></div>
     </div>
+    <div class="ctab-pane" id="pane-rev"></div>
     <div class="ctab-pane" id="pane-dev">
       <div class="muted" style="margin-bottom:10px">Инструменты создателя и команды:</div>
       <div class="mrow">
@@ -310,8 +337,8 @@ body.gfx-low .tabpage{animation:none}
     <div class="starpick" id="starpick">
       <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
     </div>
-    <div class="field" id="comment-field" style="display:none;margin-top:14px">
-      <label>Оставь комментарий (только для 5 звёзд)</label>
+    <div class="field" id="comment-field" style="margin-top:14px">
+      <label>Комментарий (необязательно)</label>
       <textarea id="comment-text" rows="3" maxlength="300"></textarea>
     </div>
     <div class="mrow" style="margin-top:14px">
@@ -345,6 +372,27 @@ body.gfx-low .tabpage{animation:none}
     <div class="mrow">
       <button class="primary" id="btn-gate-save">Войти</button>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="profile-modal">
+  <div class="mbox">
+    <div class="mrow" style="align-items:flex-start;margin-bottom:10px">
+      <div id="pr-ava" class="pr-ava"></div>
+      <div style="flex:1;min-width:0">
+        <h2 id="pr-nick" style="margin:0 0 4px"></h2>
+        <div class="muted" id="pr-since"></div>
+      </div>
+      <button id="btn-pr-close">Закрыть</button>
+    </div>
+    <div class="field" id="pr-bio-me" style="display:none">
+      <label>Описание профиля</label>
+      <textarea id="pr-bio" rows="3" maxlength="300" placeholder="пара слов о себе..."></textarea>
+      <div class="mrow" style="margin-top:6px"><button class="primary" id="btn-pr-save">Сохранить</button></div>
+    </div>
+    <div id="pr-bio-view"></div>
+    <div id="pr-stats"></div>
+    <div id="pr-games"></div>
   </div>
 </div>
 
@@ -402,13 +450,13 @@ body.gfx-low .tabpage{animation:none}
       </div>
       <div class="err" id="progress-err">Код не подходит или повреждён.</div>
     </div>
-<div class="card" style="margin:14px 0;padding:12px">
-  <h2 style="font-size:14px">Наш канал в MAX</h2>
-  <div class="hint" style="margin-bottom:10px">Новости, обновы и новинки DARKHUB — подпишись, чтобы не пропускать.</div>
-  <a class="primary" href="https://max.ru/join/vW-r3gONX5a0NGDKgGgdlUt0OqNi7jLynYVedJnqFoU" target="_blank" rel="noopener">
-    Подписаться на канал
-  </a>
-</div>
+    <div class="card" style="margin:14px 0;padding:12px">
+      <h2 style="font-size:14px">Наш канал в MAX</h2>
+      <div class="hint" style="margin-bottom:10px">Новости, обновы и новинки DARKHUB — подпишись, чтобы не пропускать.</div>
+      <a class="primary" href="https://max.ru/join/vW-r3gONX5a0NGDKgGgdlUt0OqNi7jLynYVedJnqFoU" target="_blank" rel="noopener">
+        Подписаться на канал
+      </a>
+    </div>
     <div class="mrow">
       <button class="primary" id="btn-settings-save">Сохранить</button>
       <button id="btn-settings-close">Закрыть</button>
@@ -429,10 +477,10 @@ body.gfx-low .tabpage{animation:none}
 
 <input type="file" id="update-input" accept=".html,.htm" hidden>
 <div id="toast"></div>
-
 <script>
 (function(){
 'use strict';
+window.addEventListener('error',function(e){try{toast('Ошибка: '+(e.message||e));}catch(x){}});
 // ---------- база данных (вшита) ----------
 var SB={url:'https://prpxawbdowipuutfhddt.supabase.co',key:'sb_publishable_2VzcpYeo3C_KSX5CzhZS3A_aZYRB67X'};
 var dbOnline=false;
@@ -474,7 +522,9 @@ var IC={
  fsexit:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
  heartOn:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
  heartOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',
- bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>'
+ bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+ thumbUp:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>',
+ thumbDown:'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></svg>'
 };
 
 function sbHeaders(){
@@ -487,7 +537,7 @@ async function sbGet(q){
 }
 async function sbPost(q,body,dedupe){
   var h=sbHeaders();
-  h['Prefer']=dedupe?'resolution=merge-deduplicate,return=representation':'return=representation';
+  h['Prefer']=dedupe?'resolution=merge-duplicates,return=representation':'return=representation';
   var r=await fetch(SB.url+'/rest/v1/'+q,{method:'POST',headers:h,body:JSON.stringify(body)});
   if(!r.ok)throw new Error('DB '+r.status);
   return r.json();
@@ -502,6 +552,24 @@ async function sbDelete(q){
   if(!r.ok)throw new Error('DB '+r.status);
   return true;
 }
+// ---------- чат: отправка ----------
+async function sendChatMsg(){
+  var inp=$('chat-input');
+  var text=(inp.value||'').trim();
+  if(!text)return;
+  if(!dbOnline){toast('нет связи с узлом');inp.value='';return;}
+  try{
+    var rows=await sbPost('chat?select=*',{nick:nick,text:text});
+    if(rows&&rows.length)chatRows.push(rows[0]);
+    else chatRows.push({nick:nick,text:text,created_at:new Date().toISOString()});
+    inp.value='';
+    renderChat();
+  }catch(e){
+    toast('не отправилось: '+e.message);
+    inp.value=text;
+  }
+}
+window.sendChatMsg=sendChatMsg;
 
 // ---------- хранилище ----------
 var K={games:'dh_games',nick:'dh_nick',nicks:'dh_used_nicks',set:'dh_settings',rate:'dh_ratings',flag:'dh_rated',nickAt:'dh_nick_changed_at',play:'dh_playtime',seen:'dh_seen',fav:'dh_favs',subs:'dh_subs'};
@@ -574,6 +642,27 @@ function applyTheme(){
   }
 }
 
+// ---------- авто-подшивание библиотек ----------
+var LIBS={
+  THREE:'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+  PIXI:'https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.4.0/pixi.min.js'
+};
+function needsLib(html,name){
+  var used=new RegExp('\\b'+name+'\\b').test(html);
+  var linked=new RegExp('src\\s*=\\s*["\'][^"\']*'+name.toLowerCase(),'i').test(html);
+  return used&&!linked;
+}
+function autoInject(html){
+  var head='';
+  for(var name in LIBS){
+    if(needsLib(html,name))head+='<script src="'+LIBS[name]+'"><\/script>\n';
+  }
+  if(!head)return html;
+  if(/<head[^>]*>/i.test(html))return html.replace(/<head[^>]*>/i,function(m){return m+'\n'+head;});
+  if(/<html[^>]*>/i.test(html))return html.replace(/<html[^>]*>/i,function(m){return m+'\n'+head;});
+  return head+html;
+}
+
 // ---------- графика: авто/низкая/средняя/высокая/ультра ----------
 function resolveGfx(){return settings.gfx==='auto'?(gfxAuto||'high'):settings.gfx;}
 function gfxDpr(g){
@@ -601,6 +690,9 @@ function detectGfx(cb){
 function injectGfx(code){
   var g=resolveGfx();
   var dpr=gfxDpr(g);
+  // автоподмена локальных путей three.js на CDN — чинит THREE is not defined
+  code=code.replace(/<script\s+src="(?!https?:\/\/)([^"]*three[^"]*\.js)"/gi,
+    '<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js">');
   var s='<script>'
     +'window.__GFX="'+g+'";'
     +'function dhDpr(){return '+dpr+';}'
@@ -722,7 +814,6 @@ function fmConfirm(title,text,onYes){
 
 // ---------- синхронизация с базой ----------
 function isLocalId(id){return id&&id.indexOf('-')===-1;}
-
 async function syncDb(){
   try{
     await sbGet('users?select=id&limit=1');
@@ -730,6 +821,7 @@ async function syncDb(){
     await pullDb();
     await pushLocalGames();
     await pullRatings();
+    await pullRvotes();
     await pullDlApproved();
     await pullSubs();
     await pullPresence();
@@ -827,6 +919,7 @@ async function notifySubs(g,what){
     await sbPost('notifs',list.map(function(r){return {nick:r.nick,game_id:g.id,text:'«'+g.name+'»: '+what};}));
   }catch(e){}
 }
+
 async function checkNotifs(){
   if(!dbOnline||!nick)return;
   try{
@@ -870,7 +963,6 @@ async function presenceBeat(g,on){
     else await sbDelete('presence?nick=eq.'+eq(nick)+'&game_id=eq.'+eq(g.id));
   }catch(e){}
 }
-
 // ---------- друзья ----------
 async function pullFriends(){
   if(!dbOnline||!nick){friends={list:[],incoming:[]};return;}
@@ -923,7 +1015,7 @@ function refreshFriends(){
   if(friends.list.length){
     html+=friends.list.map(function(n){
       var on=onlineNicks[n];
-      return '<div class="dl-req"><span class="dot'+(on?' on':'')+'"></span><span style="flex:1">'+esc(n)+(on?' <span class="muted">— в игре</span>':'')+'</span><button class="danger" data-fr-del="'+esc(n)+'">×</button></div>';
+      return '<div class="dl-req"><span class="dot'+(on?' on':'')+'"></span><span style="flex:1" data-nick="'+esc(n)+'">'+esc(n)+(on?' <span class="muted">— в игре</span>':'')+'</span><button class="danger" data-fr-del="'+esc(n)+'">×</button></div>';
     }).join('');
   }
   if(!html)html='<div class="muted">Пока нет друзей. Добавь по нику ↓</div>';
@@ -1003,14 +1095,14 @@ function render(){
     var a=avgOf(g.id);
     var fav='<button class="fav-btn'+(isFav(g.id)?' on':'')+'" data-fav="'+esc(g.id)+'" title="В избранное">'+(isFav(g.id)?IC.heartOn:IC.heartOff)+'</button>';
     var bell='<button class="bell-btn'+(subs[g.id]?' on':'')+'" data-bell="'+esc(g.id)+'" title="Сообщать об обновлениях игры">'+IC.bell+'</button>';
-    var cover='<div class="gcover" style="'+(g.cover?'':'background:'+coverBg(g))+'">'+(g.cover?'<img src="'+g.cover+'" alt="">':esc(coverLetter(g)))+'</div>';
+    var cover='<div class="gcover" style="'+(g.cover?'':'background:'+coverBg(g))+'">'+(g.cover?'<img src="'+esc(g.cover)+'" alt="">':esc(coverLetter(g)))+'</div>';
     var starsHtml=a?'<div class="stars">'+'★★★★★'.slice(0,a.avg)+'☆☆☆☆☆'.slice(0,5-a.avg)+' '+a.avg+'.0 ('+a.count+')</div>':'<div class="meta">ещё никто не оценил</div>';
     var live=(nowPlaying[g.id]||0);
     var countsHtml='<div class="meta">'+IC.users+' сейчас играет: '+live+' · запусков всего: '+(g.plays||0)+'</div>';
     if(st.blocked&&!st.author){
       return '<div class="game" data-id="'+esc(g.id)+'" style="opacity:.55">'+fav+bell+cover
         +'<h3>'+esc(g.name)+'</h3>'
-        +'<div class="meta">создал: '+esc(g.author||'неизвестно')+'</div>'
+        +'<div class="meta">создал: <span data-nick="'+esc(g.author||'')+'">'+esc(g.author||'неизвестно')+'</span></div>'
         +'<div class="stars" style="color:var(--danger)">'+IC.lock+' Игра заблокирована</div>'
         +'<div class="meta">Причина: жалобы игроков не были устранены.</div>'
         +'</div>';
@@ -1022,7 +1114,7 @@ function render(){
     var devTag=(g.dev==='pc'||g.dev==='mob')?' <span class="dev-tag'+(devOk(g.dev)?'':' warn')+'">'+devLabel(g.dev)+'</span>':'';
     return '<div class="game" data-id="'+esc(g.id)+'">'+fav+bell+cover
       +'<h3>'+esc(g.name)+devTag+'</h3>'
-      +'<div class="meta">создал: '+esc(g.author||'неизвестно')+(g.cat?' · '+esc(g.cat):'')+'</div>'
+      +'<div class="meta">создал: <span data-nick="'+esc(g.author||'')+'">'+esc(g.author||'неизвестно')+'</span>'+(g.cat?' · '+esc(g.cat):'')+'</div>'
       +starsHtml+countsHtml+warn
       +'</div>';
   }).join('')+'</div>';
@@ -1041,409 +1133,662 @@ $('games-list').addEventListener('click',function(e){
   openInfo(card.getAttribute('data-id'));
 });
 // ---------- страница игры ----------
-var infoId=null;
-// вкладки карточки: переключение
-document.querySelectorAll('#info-tabs .ctab').forEach(function(t){
-  t.addEventListener('click',function(){
-    document.querySelectorAll('#info-tabs .ctab').forEach(function(x){x.classList.remove('on');});
-    $('pane-about').classList.remove('on');$('pane-dev').classList.remove('on');
-    t.classList.add('on');
-    $('pane-'+t.getAttribute('data-tab')).classList.add('on');
+var current=null;
+var playT0=0,playG=null;
+var chatOpen=false;
+var complaints=[];
+
+function moderationState(g){
+  var st={flagged:false,blocked:false,badCount:0,readTs:g.complaint_read_at||0};
+  var a=dbRatings[g.id];if(!a)return st;
+  var since=Date.now()-MOD.windowMs;
+  var readTs=st.readTs?new Date(st.readTs).getTime():0;
+  var fixedTs=g.fixed_at?new Date(g.fixed_at).getTime():0;
+  a.list.forEach(function(r){
+    if(r.stars<=MOD.badStars&&r.t>=since&&r.t>fixedTs&&(!readTs||r.t>readTs))st.badCount++;
   });
-});
+  if(st.badCount>=MOD.minBad){
+    st.flagged=true;
+    var anchor=readTs||new Date(g.added).getTime();
+    st.blocked=(Date.now()-anchor)>(readTs?MOD.graceReadMs:MOD.graceSilentMs);
+  }
+  return st;
+}
+
 function openInfo(id){
-  var g=games.find(function(x){return x.id===id;});if(!g)return;
-  infoId=id;
-  var st=moderationState(g);
-  var a=avgOf(id);
+  var g=games.find(function(x){return x.id===id;});
+  if(!g)return;
+  current=g;
   $('info-title').textContent=g.name;
-  var devInfo=(g.dev==='pc'||g.dev==='mob')?' · '+devLabel(g.dev):'';
-  $('info-author').textContent='создал: '+(g.author||'неизвестно')+(g.cat?' · '+g.cat:' · без категории')+devInfo+(g.added?' · добавлена '+new Date(g.added).toLocaleDateString('ru-RU'):'');
-  $('info-desc').textContent=g.desc||'Без описания.';
-  var stats='';
-  if(a)stats='<span class="stars" style="letter-spacing:2px">'+'★★★★★'.slice(0,a.avg)+'☆☆☆☆☆'.slice(0,5-a.avg)+'</span><span>'+a.avg+'.0 из 5 · оценок: '+a.count+'</span>';
-  else stats='<span class="muted">Оценок пока нет</span>';
-  stats+='<span>'+IC.users+' сейчас: '+(nowPlaying[id]||0)+' · запусков: '+(g.plays||0)+'</span>';
-  stats+='<span class="muted">· ты играл: '+Math.round((playtime[id]||0)/60)+' мин</span>';
-  if(st.flagged&&st.author)stats+='<span style="color:var(--danger)">'+IC.warn+' жалобы ('+st.badCount+')</span>';
-  $('info-stats').innerHTML=stats;
-  var revBox=$('info-reviews');
+  $('info-author').textContent='создал: '+(g.author||'неизвестно')+' · '+new Date(g.added).toLocaleString('ru-RU');
+  $('info-desc').textContent=g.desc||'без описания';
+  var a=avgOf(g.id);
+  var live=(nowPlaying[g.id]||0);
+  var played=playtime[id]||0;
+  var st=moderationState(g);
+  var statsHtml='<span>'+IC.users+' сейчас играет: '+live+'</span><span>запусков: '+(g.plays||0)+'</span>';
+  if(a)statsHtml+='<span>оценка: '+a.avg+'.0 из 5 ('+a.count+')</span>';
+  if(played)statsHtml+='<span>ты играл: '+Math.round(played/60)+' мин</span>';
+  if(st.flagged&&st.author)statsHtml+='<span style="color:var(--danger)">'+IC.warn+' жалоб за неделю: '+st.badCount+'</span>';
+  $('info-stats').innerHTML=statsHtml;
+  var revBox=$('info-reviews'),revPane=$('pane-rev');
   var list=(dbRatings[id]&&dbRatings[id].list)?dbRatings[id].list.slice().sort(function(x,y){return y.t-x.t;}):[];
-  if(!list.length)revBox.innerHTML='<div class="muted" style="padding:8px 0">Отзывов пока нет — стань первым (нужно поиграть '+MIN_PLAY/60+' мин).</div>';
-  else revBox.innerHTML=list.map(function(r){
-    return '<div class="review"><span class="rn">'+esc(r.nick||'аноним')+'</span> <span class="rt">'+'★★★★★'.slice(0,r.stars)+'☆☆☆☆☆'.slice(0,5-r.stars)+'</span>'+(r.comment?'<div class="rc">«'+esc(r.comment)+'»</div>':'')+'</div>';
-  }).join('');
-  var own=isAuthor(g),ed=isEditor(g);
-  $('info-tabs').style.display=ed?'flex':'none';
-  $('pane-about').classList.add('on');$('pane-dev').classList.remove('on');
+  var html=list.map(function(r){return reviewItem(id,r);}).join('');
+  if(!list.length)html='<div class="muted" style="padding:8px 0">Отзывов пока нет — стань первым (нужно поиграть '+Math.round(MIN_PLAY/60)+' мин).</div>';
+  revBox.innerHTML=html;revPane.innerHTML=html;
+  var ed=isEditor(g);
+  $('info-tabs').style.display='flex';
+  $('ctab-dev').style.display=ed?'':'none';
+  $('pane-about').classList.add('on');$('pane-dev').classList.remove('on');$('pane-rev').classList.remove('on');
   document.querySelectorAll('#info-tabs .ctab').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-tab')==='about');});
-  $('btn-info-invite').style.display=own?'':'none';
-  $('btn-info-edit').style.display=ed?'':'none';
-  $('btn-info-update').style.display=own?'':'none';
-  $('btn-info-cover').style.display=ed?'':'none';
-  $('btn-info-cover-del').style.display=(ed&&g.cover)?'':'none';
-  $('btn-info-code').style.display=ed?'':'none';
-  $('btn-info-del').style.display=own?'':'none';
+  if(ed){
+    $('btn-info-cover-del').style.display=g.cover?'':'none';
+  }
+  var repBtn=$('btn-info-report');
+  if(!repBtn){
+    repBtn=document.createElement('button');
+    repBtn.id='btn-info-report';repBtn.textContent='Пожаловаться';
+    $('btn-info-close').parentNode.insertBefore(repBtn,$('btn-info-close'));
+  }
+  repBtn.style.display=(!ed&&dbOnline)?'':'none';
   $('info-modal').classList.add('open');
 }
-function closeInfo(){$('info-modal').classList.remove('open');infoId=null;}
-$('btn-info-close').addEventListener('click',closeInfo);
-$('btn-info-play').addEventListener('click',function(){var g=games.find(function(x){return x.id===infoId;});if(g){closeInfo();playGame(g);}});
-$('btn-info-dl').addEventListener('click',function(){var g=games.find(function(x){return x.id===infoId;});if(g)doDownload(g);});
-
-// ---------- изменение карточки игры ----------
-$('btn-info-edit').addEventListener('click',function(){
-  var g=games.find(function(x){return x.id===infoId;});
-  if(!g||!isEditor(g))return;
-  fmShow({
-    title:'Изменить игру',
-    text:'Обнови карточку — правку сразу увидят все игроки.',
-    fields:[
-      {key:'name',label:'Название',value:g.name,max:60},
-      {key:'desc',label:'Описание',type:'area',rows:2,value:g.desc||''},
-      {key:'cat',label:'Категория',type:'select',value:g.cat||'',options:[{v:'',t:'— без категории —'}].concat(CATS.map(function(c){return {v:c,t:c};}))},
-      {key:'tags',label:'Слова для поиска (через запятую)',type:'area',rows:2,value:g.tags||''},
-      {key:'dev',label:'Для чего игра',type:'select',value:g.dev||'both',options:[{v:'both',t:'телефон и ПК'},{v:'mob',t:'только телефон'},{v:'pc',t:'только ПК'}]}
-    ]
-  },async function(v){
-    var name=(v.name||'').trim();
-    if(!name){fmError('Название не может быть пустым');return false;}
-    fmClose();
-    g.name=name;g.desc=(v.desc||'').trim();g.cat=v.cat||'';g.tags=(v.tags||'').trim();g.dev=v.dev||'both';
-    persist();render();
-    openInfo(g.id);
-    if(dbOnline&&!isLocalId(g.id)){
-      try{
-        await sbPatch('games?id=eq.'+encodeURIComponent(g.id),{title:g.name,description:g.desc,category:g.cat,tags:g.tags,dev:g.dev});
-        toast('Карточка обновлена — правку видят все');
-        notifySubs(g,'создатель обновил карточку игры');
-      }catch(e){toast('Сохранено локально, база недоступна');}
-    } else toast('Карточка обновлена');
-  });
+$('info-tabs').addEventListener('click',function(e){
+  var b=e.target.closest('.ctab');if(!b)return;
+  var t=b.getAttribute('data-tab');
+  document.querySelectorAll('#info-tabs .ctab').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-tab')===t);});
+  $('pane-about').classList.toggle('on',t==='about');
+  $('pane-rev').classList.toggle('on',t==='rev');
+  $('pane-dev').classList.toggle('on',t==='dev');
 });
-$('btn-info-invite').addEventListener('click',function(){
-  var g=games.find(function(x){return x.id===infoId;});
-  if(!g||!isAuthor(g))return;
+$('btn-info-close').addEventListener('click',function(){$('info-modal').classList.remove('open');current=null;});
+// ---------- запуск игры ----------
+$('btn-info-play').addEventListener('click',playGame);
+function playGame(){
+  if(!current)return;
+  var g=current;
+  if(!devOk(g.dev)){toast('Игра недоступна на этом устройстве');return;}
+  var st=moderationState(g);
+  if(st.blocked&&!isAuthor(g)){toast('Игра заблокирована за жалобы');return;}
+  $('gv-title').textContent=g.name;
+  $('game-frame').srcdoc=injectGfx(autoInject(g.code));
+  $('game-view').classList.add('open');
+  $('info-modal').classList.remove('open');
+  playT0=Date.now();playG=g.id;
+  presenceBeat(g,true).then(function(){pullPresence().then(render);});
+}
+$('btn-exit-game').addEventListener('click',exitGame);
+function exitGame(){
+  $('game-frame').srcdoc='';
+  $('game-view').classList.remove('open');
+  if(playG){
+    var elapsed=Math.round((Date.now()-playT0)/1000);
+    playtime[playG]=(playtime[playG]||0)+elapsed;
+    var g=games.find(function(x){return x.id===playG;});
+    var gid=playG;playG=null;playT0=0;
+    persist();
+    if(g){
+      presenceBeat(g,false);
+      if(elapsed>=MIN_PLAY&&!rated[gid])openRate(g);
+      else pullPresence().then(function(){render();});
+    }
+  }
+}
+setInterval(function(){
+  if(!playG)return;
+  playtime[playG]=(playtime[playG]||0)+30;
+  persist();
+},30000);
+$('btn-fs').addEventListener('click',function(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if($('game-view').requestFullscreen)$('game-view').requestFullscreen();
+});
+document.addEventListener('fullscreenchange',function(){
+  $('btn-fs').innerHTML=document.fullscreenElement?IC.fsexit:IC.fs;
+});
+
+// ---------- скачивание ----------
+$('btn-info-dl').addEventListener('click',async function(){
+  if(!current)return;
+  if(dlApproved[current.id]||isEditor(current)){downloadNow(current);return;}
   if(!dbOnline){toast('Нет связи');return;}
-  fmShow({title:'Пригласить в команду',text:'Игра «'+g.name+'». Введи ник со-разработчика:',fields:[{key:'nick',label:'Ник',max:24}]},async function(v){
-    var t=(v.nick||'').trim();
-    if(!t)return;
-    if(t===nick){toast('Ты уже главнее всех тут');return;}
+  if(!nick){toast('Сначала введи ник');return;}
+  var g=current;
+  fmShow({title:'Запрос на скачивание',text:'Отправить автору «'+g.name+'» заявку на скачивание файла?',fields:[]},async function(){
     try{
-      var u=await sbGet('users?select=id&nick=eq.'+eq(t));
-      if(!u.length){toast('Такого ника нет в узле');return;}
-      await sbPost('collab?on_conflict=game_id,from_nick,to_nick',{game_id:g.id,from_nick:nick,to_nick:t},true);
-      toast('Приглашение отправлено '+t);
-    }catch(e){toast('Не удалось отправить приглашение');}
+      await sbPost('dl_requests',{game_id:g.id,nick:nick,status:'pending'});
+      toast('Заявка отправлена автору');
+      await refreshDlRows();updateBadges();
+    }catch(e){toast('Не удалось отправить');}
   });
 });
-$('btn-info-code').addEventListener('click',function(){
-  var g=games.find(function(x){return x.id===infoId;});if(!g)return;
-  $('code-title').textContent=g.name;$('code-edit').value=g.code;
-  $('code-modal').classList.add('open');$('code-modal').dataset.id=g.id;
-});
-$('btn-info-del').addEventListener('click',function(){
-  var g=games.find(function(x){return x.id===infoId;});if(!g)return;
-  if(!isAuthor(g)){toast('Удалять может только создатель игры');return;}
-  fmConfirm('Удалить игру?','«'+g.name+'» пропадёт из каталога у всех. Отменить нельзя.',function(){
-    var id=g.id;
-    games=games.filter(function(x){return x.id!==id;});delete ratings[id];delete rated[id];delete favs[id];persist();closeInfo();render();
-    if(dbOnline&&!isLocalId(id))sbDelete('games?id=eq.'+encodeURIComponent(id)).catch(function(){});
-    toast('Игра удалена');
+function downloadNow(g){
+  var blob=new Blob([g.code],{type:'text/html'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(g.name||'game')+'.html';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ---------- инструменты создателя ----------
+$('btn-info-invite').addEventListener('click',function(){
+  if(!current)return;
+  if(!dbOnline){toast('Нет связи');return;}
+  var g=current;
+  fmShow({title:'Пригласить в команду',fields:[{key:'nick',label:'Ник игрока',max:24}]},async function(v){
+    var n=(v.nick||'').trim();
+    if(!n){fmError('Введи ник');return false;}
+    if(n===nick){fmError('Себя приглашать не нужно');return false;}
+    try{
+      var ex=await sbGet('users?select=id&nick=eq.'+eq(n));
+      if(!ex.length){fmError('Такого ника нет в узле');return false;}
+      await sbPost('collab',{game_id:g.id,from_nick:nick,to_nick:n,status:'pending'});
+      toast('Приглашение отправлено '+n);
+    }catch(e){fmError('Не удалось отправить');return false;}
   });
 });
-$('btn-info-update').addEventListener('click',function(){
-  var g=games.find(function(x){return x.id===infoId;});
-  if(!g||!isAuthor(g))return;
-  $('update-input').value='';$('update-input').click();
-});
-$('update-input').addEventListener('change',function(){
-  var f=this.files[0];this.value='';
-  if(!f)return;
-  var g=games.find(function(x){return x.id===infoId;});
-  if(!g||!isAuthor(g))return;
-  if(!/\.(html?|htm)$/i.test(f.name)){toast('Нужен файл .html');return;}
-  var fr=new FileReader();
-  fr.onload=async function(){
-    g.code=fr.result;persist();closeInfo();render();
-    if(dbOnline&&!isLocalId(g.id)){
+$('btn-info-edit').addEventListener('click',function(){
+  if(!current)return;
+  var g=current;
+  fmShow({title:'Изменить игру',fields:[
+    {key:'name',label:'Название',max:60,value:g.name},
+    {key:'desc',label:'Описание',type:'area',rows:3,value:g.desc||''},
+    {key:'cat',label:'Категория',type:'select',options:[{v:'Разное',t:'Разное'}].concat(CATS.map(function(c){return{v:c,t:c};})),value:g.cat||'Разное'},
+    {key:'tags',label:'Теги через запятую',max:120,value:g.tags||''},
+    {key:'dev',label:'Устройства',type:'select',options:[{v:'both',t:'телефон и ПК'},{v:'pc',t:'только ПК'},{v:'mob',t:'только телефон'}],value:g.dev||'both'}
+  ]},async function(v){
+    if(!v.name.trim()){fmError('Название не может быть пустым');return false;}
+    g.name=v.name.trim();g.desc=v.desc;g.cat=v.cat;g.tags=v.tags.trim();g.dev=v.dev;
+    if(!isLocalId(g.id)&&dbOnline){
       try{
-        var iso=new Date().toISOString();
-        await sbPatch('games?id=eq.'+encodeURIComponent(g.id),{code:g.code,fixed_at:iso});
-        g.fixed_at=iso;
-        toast('Игра обновлена — новую версию видят все');
-        notifySubs(g,'вышла новая версия — открой игру заново');
-      }catch(e){toast('Обновлено локально, база недоступна');}
-    } else toast('Игра обновлена');
-  };
-  fr.readAsText(f);
+        await sbPatch('games?id=eq.'+eq(g.id),{title:g.name,description:g.desc,category:g.cat,tags:g.tags,dev:g.dev});
+        notifySubs(g,'автор обновил описание');
+      }catch(e){toast('Сохранил локально, в базу не ушло');}
+    }
+    persist();render();toast('Сохранено');
+  });
 });
-
-// ---------- обложки: окно обрезки (удобное) ----------
-var COVER_RATIO=16/9; // ширина : высота обложки — горизонтальная
-function openCrop(src,onDone){
-  var ov=document.createElement('div');
-  ov.className='crop-ov';
-  ov.innerHTML='<div class="crop-box">'
-    +'<div class="crop-title">Обложка: тащи рамку мышкой, тяни за уголки</div>'
-    +'<canvas id="cropCv"></canvas>'
-    +'<div class="crop-hint">Пропорции держатся сами. Сдвинуть — тащи за центр, изменить — за уголок.</div>'
-    +'<div class="crop-actions">'
-    +'<button id="cropWide">На всю ширину</button>'
-    +'<button id="cropTall">На всю высоту</button>'
-    +'<button id="cropNo">Отмена</button>'
-    +'<button class="primary" id="cropOk">Готово</button>'
-    +'</div></div>';
-  document.body.appendChild(ov);
-
-  var cv=ov.querySelector('#cropCv'),ctx=cv.getContext('2d');
-  var img=new Image();
-  var cw=0,ch=0,scale=1,sel={x:0,y:0,w:0,h:0};
-  var HAND=12; // размер зоны захвата уголка в пикселях
-
-  img.onload=function(){
-    var maxW=Math.min(620,window.innerWidth*0.88);
-    scale=Math.min(maxW/img.width,440/img.height,1);
-    cw=Math.round(img.width*scale);ch=Math.round(img.height*scale);
-    cv.width=cw;cv.height=ch;
-    fitWide();
-  };
-  img.src=src;
-
-  function clampSel(){
-    if(sel.w>cw)sel.w=cw;
-    if(sel.h>ch)sel.h=ch;
-    if(sel.x<0)sel.x=0;
-    if(sel.y<0)sel.y=0;
-    if(sel.x+sel.w>cw)sel.x=cw-sel.w;
-    if(sel.y+sel.h>ch)sel.y=ch-sel.h;
-    if(sel.w<20){sel.w=20;sel.h=20/COVER_RATIO;clampSel();}
+$('btn-info-update').addEventListener('click',function(){$('update-input').click();});
+$('update-input').addEventListener('change',async function(){
+  var f=this.files[0];this.value='';
+  if(!f||!current)return;
+  var code=await f.text();
+  current.code=code;
+  if(!isLocalId(current.id)&&dbOnline){
+    try{
+      await sbPatch('games?id=eq.'+eq(current.id),{code:code,fixed_at:new Date().toISOString()});
+      await notifySubs(current,'автор выпустил обновление');
+    }catch(e){toast('Сохранил локально, в базу не ушло');}
   }
-  function fitWide(){ // рамка на всю ширину
-    var w=cw,h=w/COVER_RATIO;
-    if(h>ch){h=ch;w=h*COVER_RATIO;}
-    sel={x:(cw-w)/2,y:(ch-h)/2,w:w,h:h};
-    draw();
-  }
-  function fitTall(){ // рамка на всю высоту
-    var h=ch,w=h*COVER_RATIO;
-    if(w>cw){w=cw;h=w/COVER_RATIO;}
-    sel={x:(cw-w)/2,y:(ch-h)/2,w:w,h:h};
-    draw();
-  }
-  function draw(){
-    ctx.clearRect(0,0,cw,ch);
-    ctx.drawImage(img,0,0,cw,ch);
-    ctx.fillStyle='rgba(0,0,0,.55)';
-    ctx.fillRect(0,0,cw,sel.y);
-    ctx.fillRect(0,sel.y+sel.h,cw,ch-sel.y-sel.h);
-    ctx.fillRect(0,sel.y,sel.x,sel.h);
-    ctx.fillRect(sel.x+sel.w,sel.y,cw-sel.x-sel.w,sel.h);
-    var acc=getComputedStyle(document.documentElement).getPropertyValue('--accent')||'#39ff14';
-    ctx.strokeStyle=acc;ctx.lineWidth=2;
-    ctx.strokeRect(sel.x+.5,sel.y+.5,sel.w,sel.h);
-    // сетка третей — помогает кадрировать
-    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;
-    for(var i=1;i<3;i++){
-      ctx.beginPath();
-      ctx.moveTo(sel.x+sel.w*i/3,sel.y);ctx.lineTo(sel.x+sel.w*i/3,sel.y+sel.h);
-      ctx.moveTo(sel.x,sel.y+sel.h*i/3);ctx.lineTo(sel.x+sel.w,sel.y+sel.h*i/3);
-      ctx.stroke();
-    }
-    // белые уголки-ручки
-    ctx.fillStyle='#fff';
-    [[sel.x,sel.y],[sel.x+sel.w,sel.y],[sel.x,sel.y+sel.h],[sel.x+sel.w,sel.y+sel.h]].forEach(function(p){
-      ctx.fillRect(p[0]-5,p[1]-5,10,10);
-    });
-  }
-
-  // где курсор: 'move' внутри рамки, 'nw/ne/sw/se' на уголке, '' мимо
-  function hit(x,y){
-    var m=HAND;
-    if(Math.abs(x-sel.x)<m&&Math.abs(y-sel.y)<m)return 'nw';
-    if(Math.abs(x-(sel.x+sel.w))<m&&Math.abs(y-sel.y)<m)return 'ne';
-    if(Math.abs(x-sel.x)<m&&Math.abs(y-(sel.y+sel.h))<m)return 'sw';
-    if(Math.abs(x-(sel.x+sel.w))<m&&Math.abs(y-(sel.y+sel.h))<m)return 'se';
-    if(x>sel.x&&x<sel.x+sel.w&&y>sel.y&&y<sel.y+sel.h)return 'move';
-    return '';
-  }
-  function cursorFor(mode){
-    cv.style.cursor=mode==='move'?'grab':mode?(mode==='nw'||mode==='se')?'nwse-resize':'nesw-resize':'default';
-  }
-
-  var drag=null;
-  cv.addEventListener('pointerdown',function(e){
-    var r=cv.getBoundingClientRect();
-    var x=Math.max(0,Math.min(cw,e.clientX-r.left));
-    var y=Math.max(0,Math.min(ch,e.clientY-r.top));
-    var mode=hit(x,y);
-    if(!mode)return;
-    drag={mode:mode,sx:x,sy:y,sel:{x:sel.x,y:sel.y,w:sel.w,h:sel.h}};
-    cv.setPointerCapture(e.pointerId);
-    e.preventDefault();
-  });
-  cv.addEventListener('pointermove',function(e){
-    var r=cv.getBoundingClientRect();
-    var x=Math.max(0,Math.min(cw,e.clientX-r.left));
-    var y=Math.max(0,Math.min(ch,e.clientY-r.top));
-    if(!drag){cursorFor(hit(x,y));return;}
-    var dx=x-drag.sx,dy=y-drag.sy;
-    if(drag.mode==='move'){
-      sel.x=Math.max(0,Math.min(cw-sel.w,drag.sel.x+dx));
-      sel.y=Math.max(0,Math.min(ch-sel.h,drag.sel.y+dy));
-    }else{
-      // тянем уголок: пропорции сохраняем по более «убежавшей» стороне
-      var sign=(drag.mode==='nw'||drag.mode==='sw')?-1:1;
-      var w=drag.sel.w+sign*dx;
-      if(w<20)w=20;
-      if(w>cw)w=cw;
-      var h=w/COVER_RATIO;
-      if(h>ch)h=ch;
-      w=h*COVER_RATIO;
-      var anchor=drag.sel;
-      if(drag.mode==='nw'||drag.mode==='sw'){sel.x=anchor.x+anchor.w-w;sel.w=w;}
-      else{sel.x=anchor.x;sel.w=w;}
-      if(drag.mode==='nw'||drag.mode==='ne'){sel.y=anchor.y+anchor.h-h;sel.h=h;}
-      else{sel.y=anchor.y;sel.h=h;}
-      if(sel.x<0)sel.x=0;
-      if(sel.y<0)sel.y=0;
-    }
-    clampSel();draw();
-  });
-  function endDrag(){drag=null;}
-  cv.addEventListener('pointerup',endDrag);
-  cv.addEventListener('pointercancel',endDrag);
-
-  ov.querySelector('#cropWide').addEventListener('click',fitWide);
-  ov.querySelector('#cropTall').addEventListener('click',fitTall);
-  ov.querySelector('#cropOk').addEventListener('click',function(){
-    if(sel.w<20){toast('Рамка слишком маленькая');return;}
-    var out=document.createElement('canvas');
-    out.width=560;out.height=Math.round(560/COVER_RATIO);
-    out.getContext('2d').drawImage(img,
-      sel.x/scale,sel.y/scale,sel.w/scale,sel.h/scale,
-      0,0,out.width,out.height);
-    var data=out.toDataURL('image/jpeg',0.8);
-    if(data.length>140000)data=out.toDataURL('image/jpeg',0.6);
-    ov.remove();
-    onDone(data);
-  });
-  ov.querySelector('#cropNo').addEventListener('click',function(){ov.remove();});
-}
-
-// ---------- обложки: загрузка и снятие ----------
-function setCover(g,data){
-  if(data.length>140000){toast('Картинка слишком тяжёлая — возьми попроще');return;}
-  g.cover=data;persist();render();
-  $('btn-info-cover-del').style.display=g.cover?'':'none';
-  if(dbOnline&&!isLocalId(g.id)){
-    sbPatch('games?id=eq.'+encodeURIComponent(g.id),{cover:g.cover})
-      .then(function(){toast('Обложка обновлена');notifySubs(g,'у игры новая обложка');})
-      .catch(function(){toast('Сохранено локально, база недоступна');});
-  } else toast('Обложка обновлена');
-}
-function pickCover(g){
+  persist();render();toast('Файл обновлён');
+});
+$('btn-info-cover').addEventListener('click',function(){pickCover();});
+function pickCover(){
   var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.onchange=function(){
-    var f=inp.files[0];inp.value='';
-    if(!f)return;
-    var fr=new FileReader();
-    fr.onload=function(){openCrop(fr.result,function(d){setCover(g,d);});};
-    fr.readAsDataURL(f);
+    var f=inp.files[0];if(!f||!current)return;
+    var url=URL.createObjectURL(f);
+    var img=new Image();
+    img.onload=async function(){
+      var W=512,H=288;
+      var c=document.createElement('canvas');c.width=W;c.height=H;
+      var ctx=c.getContext('2d');
+      var r=Math.max(W/img.width,H/img.height);
+      var w=img.width*r,h=img.height*r;
+      ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+      var data=c.toDataURL('image/jpeg',0.82);
+      URL.revokeObjectURL(url);
+      current.cover=data;
+      if(!isLocalId(current.id)&&dbOnline){
+        try{await sbPatch('games?id=eq.'+eq(current.id),{cover:data});}
+        catch(e){toast('Обложка сохранена только локально');}
+      }
+      persist();render();openInfo(current.id);toast('Обложка обновлена');
+    };
+    img.onerror=function(){toast('Не удалось открыть картинку');};
+    img.src=url;
   };
   inp.click();
 }
-$('btn-info-cover').addEventListener('click',function(){
-  var g=games.find(function(x){return x.id===infoId;});
-  if(g&&isEditor(g))pickCover(g);
+$('btn-info-cover-del').addEventListener('click',async function(){
+  if(!current)return;
+  current.cover='';
+  if(!isLocalId(current.id)&&dbOnline){
+    try{await sbPatch('games?id=eq.'+eq(current.id),{cover:null});}catch(e){}
+  }
+  persist();render();openInfo(current.id);toast('Обложка снята');
 });
-$('btn-info-cover-del').addEventListener('click',function(){
-  var g=games.find(function(x){return x.id===infoId;});
-  if(!g||!isEditor(g))return;
-  g.cover='';persist();render();
-  $('btn-info-cover-del').style.display='none';
-  if(dbOnline&&!isLocalId(g.id))sbPatch('games?id=eq.'+encodeURIComponent(g.id),{cover:null}).catch(function(){});
-  toast('Обложка снята — вернулась заглушка');
+$('btn-info-code').addEventListener('click',function(){
+  if(!current)return;
+  $('code-title').textContent=current.name;
+  $('code-edit').value=current.code;
+  $('code-modal').classList.add('open');
 });
-
-// ---------- со-разработка ----------
+$('btn-code-close').addEventListener('click',function(){$('code-modal').classList.remove('open');});
+$('btn-code-save').addEventListener('click',async function(){
+  if(!current)return;
+  current.code=$('code-edit').value;
+  if(!isLocalId(current.id)&&dbOnline){
+    try{await sbPatch('games?id=eq.'+eq(current.id),{code:current.code});}
+    catch(e){toast('Сохранил локально, в базу не ушло');}
+  }
+  persist();$('code-modal').classList.remove('open');toast('Код сохранён');
+});
+$('btn-info-del').addEventListener('click',function(){
+  if(!current)return;
+  var g=current;
+  fmConfirm('Удалить игру?','«'+g.name+'» удалится без возврата.',async function(){
+    if(!isLocalId(g.id)&&dbOnline){
+      try{await sbDelete('games?id=eq.'+eq(g.id));}catch(e){}
+    }
+    games=games.filter(function(x){return x.id!==g.id;});
+    persist();render();$('info-modal').classList.remove('open');current=null;toast('Игра удалена');
+  });
+});
+document.body.addEventListener('click',function(e){
+  if(!e.target.closest('#btn-info-report'))return;
+  if(!current)return;
+  if(!nick){toast('Сначала введи ник');return;}
+  var g=current;
+  fmShow({title:'Жалоба на игру',text:'Опиши, что не так: маты, реклама, не работает. Автор увидит её в своей почте.',fields:[{key:'text',label:'Суть жалобы',type:'area',rows:3,max:300}]},async function(v){
+    var t=(v.text||'').trim();
+    if(!t){fmError('Опиши жалобу');return false;}
+    try{await sbPost('complaints',{game_id:g.id,from_nick:nick,text:t});toast('Жалоба отправлена автору');}
+    catch(e){toast('Не удалось отправить');}
+  });
+});
+async function pullComplaints(){
+  if(!dbOnline||!nick){complaints=[];return;}
+  try{
+    var rows=await sbGet('complaints?select=*&order=created_at.desc&limit=50');
+    complaints=rows.filter(function(c){
+      var g=games.find(function(x){return x.id===c.game_id;});
+      return g&&g.author===nick;
+    });
+  }catch(e){complaints=[];}
+}
 async function pullCollab(){
+  if(!dbOnline||!nick){collabInvites=[];return;}
+  try{
+    var rows=await sbGet('collab?select=*&order=created_at.desc&limit=100');
+    collabInvites=rows.filter(function(r){return r.to_nick===nick&&r.status==='pending';});
+    collabAccepted={};
+    rows.forEach(function(r){
+      if(r.status!=='accepted')return;
+      var arr=collabAccepted[r.game_id]||(collabAccepted[r.game_id]=[]);
+      arr.push(r.from_nick,r.to_nick);
+    });
+  }catch(e){collabInvites=[];}
+}
+
+// ---------- чат ----------
+$('btn-chat-send').addEventListener('click',sendChatMsg);
+$('chat-input').addEventListener('keydown',function(e){if(e.key==='Enter')sendChatMsg();});
+function toggleChat(){
+  chatOpen=!chatOpen;
+  $('chatbar').classList.toggle('open',chatOpen);
+  if(chatOpen){pullChat();$('chat-input').focus();}
+}
+var BADWORDS=['пизд','хуй','хуе','хуё','бляд','бля ','сука','ебать','ебан','заеб','ахуе','охуе','гандон','гондон','мудак','долбоёб','долбоеб'];
+function censorText(t){
+  if(!settings.censor)return t;
+  var s=String(t);
+  BADWORDS.forEach(function(w){
+    var re=new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+    s=s.replace(re,function(m){return '#'.repeat(m.length);});
+  });
+  return s;
+}
+async function pullChat(){
+  if(!dbOnline)return;
+  if(Date.now()-lastChatClean>10*60*1000){
+    lastChatClean=Date.now();
+    var cutoff=new Date(Date.now()-24*3600*1000).toISOString();
+    sbDelete('chat?created_at=lt.'+eq(cutoff)).catch(function(){});
+  }
+  try{
+    var rows=await sbGet('chat?select=nick,text,created_at&order=created_at.desc&limit=60');
+    chatRows=rows.reverse();
+    renderChat();
+  }catch(e){$('chat-msgs').innerHTML='<div class="muted">Не удалось загрузить чат.</div>';}
+}
+// ---------- часы ----------
+function tickClock(){
+  var el=$('clock');
+  if(el)el.textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+}
+setInterval(tickClock,1000);
+tickClock();
+
+function renderChat(){
+  var box=$('chat-msgs');
+  box.innerHTML=chatRows.map(function(r){
+    return '<div class="msg"><span class="mava" data-nick="'+esc(r.nick)+'" onclick="openProfile(this.dataset.nick)" style="background:hsl('+avatarHue(r.nick)+',60%,55%)">'+esc(r.nick.charAt(0).toUpperCase())+'</span><div class="mbody"><span class="mn" data-nick="'+esc(r.nick)+'">'+esc(r.nick)+'</span> <span class="mt">'+new Date(r.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</span><div>'+esc(censorText(r.text))+'</div></div></div>';
+  }).join('');
+  box.scrollTop=box.scrollHeight;
+}
+
+// ---------- отзывы с голосами и профили ----------
+var rvotesData={};
+async function pullRvotes(){
   if(!dbOnline)return;
   try{
-    var rows=await sbGet('collab?select=game_id,from_nick,to_nick,status');
-    collabAccepted={};collabInvites=[];
+    var rows=await sbGet('rvotes?select=game_id,review_nick,voter_nick,vote');
+    rvotesData={};
     for(var i=0;i<rows.length;i++){
-      var r=rows[i];
-      if(r.status==='accepted'){
-        (collabAccepted[r.game_id]||(collabAccepted[r.game_id]=[])).push(r.to_nick);
-      }else if(r.status==='pending'&&r.to_nick===nick){
-        collabInvites.push(r);
-      }
+      var r=rows[i],k=r.game_id+'|'+(r.review_nick||'аноним');
+      var a=rvotesData[k]||(rvotesData[k]={up:0,down:0,mine:0});
+      if(r.vote>0)a.up++;else a.down++;
+      if(nick&&r.voter_nick===nick)a.mine=r.vote>0?1:-1;
     }
   }catch(e){}
 }
-
-// ---------- ник: обязательный вход и смена раз в 7 дней ----------
-async function registerNick(n){
-  if(!n)return 'err';
+function reviewItem(id,r){
+  var who=r.nick||'аноним';
+  var v=rvotesData[id+'|'+who]||{up:0,down:0,mine:0};
+  if(v.down>2&&v.down>v.up)return '';
+  var votes=(r.nick&&r.nick!==nick&&dbOnline)
+    ?'<div class="votes">'
+      +'<button class="vote-btn'+(v.mine>0?' on':'')+'" data-vote="'+esc(id)+'" data-who="'+esc(r.nick)+'" data-v="1">'+IC.thumbUp+' '+v.up+'</button>'
+      +'<button class="vote-btn'+(v.mine<0?' on':'')+'" data-vote="'+esc(id)+'" data-who="'+esc(r.nick)+'" data-v="-1">'+IC.thumbDown+' '+v.down+'</button>'
+      +'</div>':'';
+  return '<div class="review"><span class="rn" data-nick="'+esc(r.nick||'')+'">'+esc(who)+'</span> <span class="rt">'+'★★★★★'.slice(0,r.stars)+'☆☆☆☆☆'.slice(0,5-r.stars)+'</span>'
+    +(r.comment?'<div class="rc">«'+esc(r.comment)+'»</div>':'')+votes+'</div>';
+}
+async function voteClick(e){
+  var b=e.target.closest('.vote-btn');if(!b)return;
+  var gid=b.getAttribute('data-vote'),who=b.getAttribute('data-who'),v=b.getAttribute('data-v');
+  if(!dbOnline){toast('Нет связи');return;}
+  var k=gid+'|'+who,a=rvotesData[k]||(rvotesData[k]={up:0,down:0,mine:0});
   try{
-    var ex=await sbGet('users?select=id&nick=eq.'+eq(n));
-    if(ex.length)return 'taken';
-    await sbPost('users',{nick:n});
-    return 'ok';
-  }catch(e){return 'err';}
+    var nv=(a.mine===(+v))?0:(+v);
+    await sbDelete('rvotes?game_id=eq.'+eq(gid)+'&review_nick=eq.'+eq(who)+'&voter_nick=eq.'+eq(nick));
+    if(nv!==0)await sbPost('rvotes',{game_id:gid,review_nick:who,voter_nick:nick,vote:nv});
+    if(a.mine>0)a.up--;if(a.mine<0)a.down--;
+    if(nv>0)a.up++;if(nv<0)a.down++;
+    a.mine=nv;
+    var g=games.find(function(x){return x.id===gid;});
+    if(g)openInfo(g.id);
+  }catch(err){toast('Не удалось поставить голос: '+(err.message||err));}
 }
-async function applyNick(n,isFirst){
-  if(dbOnline){
-    var res=await registerNick(n);
-    if(res==='taken')return 'taken';
-  }
-  if(!isFirst)usedNicks=usedNicks.filter(function(x){return x!==nick;});
-  if(usedNicks.indexOf(n)===-1)usedNicks.push(n);
-  nick=n;
-  settings.creator=nick;
-  if(!isFirst)nickChangedAt=Date.now();
-  persist();
-  updateWhoami();
-  return 'ok';
-}
+$('info-reviews').addEventListener('click',voteClick);
+$('pane-rev').addEventListener('click',voteClick);
 
-async function nickGateCheck(){
-  if(nick)return;
-  $('gate-err').style.display='none';
-  $('gate-nick').value='';
-  $('nick-gate').classList.add('open');
+function avatarHue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return h%360;}
+async function openProfile(n){
+  n=(n||'').trim();if(!n)return;
+  $('pr-nick').textContent=n;
+  $('pr-ava').textContent=n.charAt(0).toUpperCase();
+  $('pr-ava').style.background='hsl('+avatarHue(n)+',60%,55%)';
+  $('pr-since').textContent='';$('pr-bio-view').textContent='';$('pr-stats').innerHTML='';$('pr-games').innerHTML='';
+  var isMe=(n===nick);
+  $('pr-bio-me').style.display=isMe?'block':'none';
+  if(dbOnline){
+    try{
+      var u=await sbGet('users?select=bio,created_at&nick=eq.'+eq(n));
+      if(u.length){
+        if(u[0].created_at)$('pr-since').textContent='в узле с '+new Date(u[0].created_at).toLocaleDateString('ru-RU');
+        if(isMe)$('pr-bio').value=u[0].bio||'';
+        else $('pr-bio-view').textContent=u[0].bio||'';
+      }
+    }catch(e){}
+  }
+  var on=!!onlineNicks[n];
+  var myGames=games.filter(function(g){return g.author===n;});
+  var stats='<div class="pstat"><span class="dot'+(on?' on':'')+'"></span>'+(on?'в сети':'не в сети')+'</div>'
+    +'<div class="pstat">создал игр: '+myGames.length+'</div>';
+  if(friends.list.length)stats+='<div class="pstat">друзей: '+friends.list.length+'</div>';
+  $('pr-stats').innerHTML=stats;
+  if(myGames.length)$('pr-games').innerHTML='<div class="muted" style="margin:8px 0 4px">Игры этого автора:</div><div class="grid">'+myGames.slice(0,6).map(function(g){
+    return '<div class="game" data-id="'+esc(g.id)+'"><h3>'+esc(g.name)+'</h3><div class="meta">'+esc(g.cat||'без категории')+'</div></div>';
+  }).join('')+'</div>';
+  $('profile-modal').classList.add('open');
 }
-$('btn-gate-save').addEventListener('click',async function(){
-  var n=($('gate-nick').value||'').trim();
-  if(!n){toast('Введи ник, без него нельзя');return;}
-  if(usedNicks.indexOf(n)!==-1&&n!==nick){$('gate-err').style.display='block';return;}
-  var res=await applyNick(n,true);
-  if(res==='taken'){$('gate-err').style.display='block';return;}
-  $('nick-gate').classList.remove('open');
-  render();
-  toast('Добро пожаловать в узел, '+n+'!');
+window.openProfile=openProfile;
+$('btn-pr-close').addEventListener('click',function(){$('profile-modal').classList.remove('open');});
+$('btn-pr-save').addEventListener('click',async function(){
+  if(!dbOnline){toast('Нет связи');return;}
+  try{
+    await sbPatch('users?nick=eq.'+eq(nick),{bio:($('pr-bio').value||'').trim()});
+    toast('Описание сохранено');$('profile-modal').classList.remove('open');
+  }catch(e){toast('Не удалось сохранить: '+(e.message||e));}
+});
+$('pr-games').addEventListener('click',function(e){
+  var c=e.target.closest('.game');if(!c)return;
+  $('profile-modal').classList.remove('open');
+  openInfo(c.getAttribute('data-id'));
+});
+document.body.addEventListener('click',function(e){
+  var t=e.target.closest('[data-nick]');if(!t)return;
+  var n=t.getAttribute('data-nick');if(n)openProfile(n);
+});
+// ---------- оценка ----------
+var rateGame=null,picked=0;
+function openRate(g){
+  rateGame=g;picked=0;
+  $('rate-game-name').textContent='«'+g.name+'»';
+  paintStars(0);
+  $('comment-text').value='';
+  $('comment-field').style.display='block';
+  $('rate-modal').classList.add('open');
+}
+function paintStars(n){
+  $('starpick').querySelectorAll('span').forEach(function(s,i){s.classList.toggle('on',i<n);});
+}
+$('starpick').addEventListener('click',function(e){
+  var idx=Array.prototype.indexOf.call($('starpick').children,e.target);
+  if(idx===-1)return;
+  picked=idx+1;paintStars(picked);
+});
+$('btn-rate-save').addEventListener('click',async function(){
+  if(!rateGame)return;
+  if(!picked){toast('Выбери звёзды');return;}
+  var g=rateGame;
+  var comment=($('comment-text').value||'').trim();
+  var who=nick||'аноним';
+  try{
+    if(dbOnline&&!isLocalId(g.id)){
+      await sbPost('ratings',{game_id:g.id,nick:who,stars:picked,comment:comment||null});
+      await pullRatings();await pullRvotes();
+    }else{
+      var a=dbRatings[g.id]||(dbRatings[g.id]={sum:0,count:0,list:[]});
+      a.sum+=picked;a.count++;
+      a.list.push({nick:who,stars:picked,comment:comment,t:Date.now()});
+    }
+    rated[g.id]=true;persist();render();
+    $('rate-modal').classList.remove('open');rateGame=null;
+    toast('Спасибо за оценку!');
+  }catch(e){toast('Не удалось сохранить оценку');}
+});
+$('btn-rate-skip').addEventListener('click',function(){
+  if(rateGame){rated[rateGame.id]=true;persist();}
+  $('rate-modal').classList.remove('open');rateGame=null;
 });
 
-// ---------- модерация: теневой бан ----------
-function moderationState(g){
-  var res={flagged:false,blocked:false,author:isAuthor(g),badCount:0};
-  if(!dbOnline)return res;
-  var a=dbRatings[g.id];
-  if(!a)return res;
-  var now=Date.now();
-  var fixedTs=g.fixed_at?new Date(g.fixed_at).getTime():0;
-  var readTs=g.complaint_read_at?new Date(g.complaint_read_at).getTime():0;
-  var start=Math.max(fixedTs,now-MOD.windowMs);
-  var bad=a.list.filter(function(r){return r.stars<=MOD.badStars&&r.t>start;});
-  if(bad.length<MOD.minBad)return res;
-  bad.sort(function(x,y){return x.t-y.t;});
-  var complaintTs=bad[MOD.minBad-1].t;
-  var deadline=readTs?readTs+MOD.graceReadMs:complaintTs+MOD.graceSilentMs;
-  res.flagged=true;res.badCount=bad.length;res.complaintTs=complaintTs;res.deadline=deadline;res.readTs=readTs;
-  res.blocked=now>deadline;
-  return res;
+// ---------- почта ----------
+function refreshMail(){
+  var fr=$('mail-fr'),col=$('mail-col'),dl=$('mail-dl'),cl=$('mail-cl');
+  var off='<div class="muted">Нет связи.</div>';
+  if(!dbOnline||!nick){fr.innerHTML=off;col.innerHTML=off;dl.innerHTML=off;cl.innerHTML=off;return;}
+  fr.innerHTML=friends.incoming.length?friends.incoming.map(function(n){
+    return '<div class="dl-req"><span style="flex:1" data-nick="'+esc(n)+'">'+esc(n)+' хочет дружить</span><button class="primary" data-fr-acc="'+esc(n)+'">Принять</button></div>';
+  }).join(''):'<div class="muted">Пока нет.</div>';
+  col.innerHTML=collabInvites.length?collabInvites.map(function(r){
+    var g=games.find(function(x){return x.id===r.game_id;});
+    return '<div class="dl-req"><span style="flex:1">'+esc(r.from_nick)+' приглашает в команду «'+esc(g?g.name:'игры')+'»</span><button class="primary" data-col-acc="'+esc(r.id)+'" data-gid="'+esc(r.game_id)+'">Принять</button></div>';
+  }).join(''):'<div class="muted">Пока нет.</div>';
+  dl.innerHTML=dlRows.length?dlRows.map(function(r){
+    var g=games.find(function(x){return x.id===r.game_id;});
+    return '<div class="dl-req"><span style="flex:1" data-nick="'+esc(r.nick)+'">'+esc(r.nick)+' хочет скачать «'+esc(g?g.name:'игру')+'»</span><button class="primary" data-dl-ok="'+esc(r.id)+'">Разрешить</button><button class="danger" data-dl-no="'+esc(r.id)+'">Нет</button></div>';
+  }).join(''):'<div class="muted">Пока нет.</div>';
+  cl.innerHTML=complaints.length?complaints.map(function(c){
+    var g=games.find(function(x){return x.id===c.game_id;});
+    return '<div class="dl-req"><span style="flex:1">'+esc(c.from_nick)+': '+esc(c.text)+' — «'+esc(g?g.name:'')+'»</span><button data-cl-fix="'+esc(c.game_id)+'">Исправил</button></div>';
+  }).join(''):'<div class="muted">Пока нет.</div>';
 }
+$('tab-mail').addEventListener('click',async function(e){
+  var b;
+  if(b=e.target.closest('[data-fr-acc]')){await acceptFriend(b.getAttribute('data-fr-acc'));return;}
+  if(b=e.target.closest('[data-col-acc]')){
+    try{
+      await sbPatch('collab?id=eq.'+eq(b.getAttribute('data-col-acc')),{status:'accepted'});
+      await pullCollab();refreshMail();updateBadges();
+      toast('Теперь ты в команде — можешь редактировать игру');
+    }catch(err){toast('Не удалось принять');}
+    return;
+  }
+  if(b=e.target.closest('[data-dl-ok]')){
+    try{await sbPatch('dl_requests?id=eq.'+eq(b.getAttribute('data-dl-ok')),{status:'approved'});toast('Разрешил скачивание');await refreshDlRows();refreshMail();}
+    catch(err){toast('Не удалось');}
+    return;
+  }
+  if(b=e.target.closest('[data-dl-no]')){
+    try{await sbPatch('dl_requests?id=eq.'+eq(b.getAttribute('data-dl-no')),{status:'denied'});toast('Отказал');await refreshDlRows();refreshMail();}
+    catch(err){toast('Не удалось');}
+    return;
+  }
+  if(b=e.target.closest('[data-cl-fix]')){
+    var gid=b.getAttribute('data-cl-fix');
+    var g=games.find(function(x){return x.id===gid;});
+    if(!g)return;
+    var iso=new Date().toISOString();
+    g.complaint_read_at=iso;g.fixed_at=iso;
+    if(!isLocalId(g.id)&&dbOnline){
+      try{await sbPatch('games?id=eq.'+eq(gid),{complaint_read_at:iso,fixed_at:iso});}catch(err){}
+    }
+    persist();updateBadges();refreshMail();
+    toast('Отметил как исправленное');
+  }
+});
+
+// ---------- ник-гейт и смена ника ----------
+function nickGateCheck(){
+  if(nick){updateWhoami();return;}
+  $('nick-gate').classList.add('open');
+  setTimeout(function(){$('gate-nick').focus();},100);
+}
+$('btn-gate-save').addEventListener('click',saveGateNick);
+$('gate-nick').addEventListener('keydown',function(e){if(e.key==='Enter')saveGateNick();});
+async function saveGateNick(){
+  var v=$('gate-nick').value.trim();
+  var err=$('gate-err');
+  err.style.display='none';
+  if(v.length<2){err.textContent='Ник от 2 символов';err.style.display='block';return;}
+  if(!dbOnline){err.textContent='Нет связи с узлом';err.style.display='block';return;}
+  try{
+    var ex=await sbGet('users?select=id&nick=eq.'+eq(v));
+    if(ex.length){err.textContent='Этот ник уже занят — выбери другой.';err.style.display='block';return;}
+    await sbPost('users',{nick:v});
+    nick=v;usedNicks.push(v);nickChangedAt=Date.now();
+    persist();updateWhoami();
+    $('nick-gate').classList.remove('open');
+    toast('Привет, '+v+'!');
+    await syncDb();
+  }catch(e){err.textContent='Не удалось войти, попробуй ещё раз';err.style.display='block';}
+}
+
+// ---------- настройки ----------
+$('btn-settings').addEventListener('click',openSettings);
+function openSettings(){
+  $('set-nick').value=nick||'';
+  $('set-splash').checked=!!settings.splash;
+  $('set-censor').checked=!!settings.censor;
+  $('set-theme').value=settings.theme||'dark';
+  $('set-gfx').value=settings.gfx||'auto';
+  $('nick-err').style.display='none';
+  $('nick-cool').style.display='none';
+  $('nick-hint').textContent=nick?'Сменить можно раз в 7 дней.':'Сначала войди через окно «Представься».';
+  $('settings-modal').classList.add('open');
+}
+$('btn-settings-close').addEventListener('click',function(){$('settings-modal').classList.remove('open');});
+$('btn-settings-save').addEventListener('click',async function(){
+  settings.splash=$('set-splash').checked;
+  settings.censor=$('set-censor').checked;
+  settings.theme=$('set-theme').value;
+  settings.gfx=$('set-gfx').value;
+  var v=$('set-nick').value.trim();
+  var changed=false;
+  if(v&&v!==nick){
+    var daysLeft=Math.ceil((nickChangedAt+NICK_COOLDOWN-Date.now())/864e5);
+    if(nick&&daysLeft>0){
+      $('nick-cool-days').textContent=daysLeft;
+      $('nick-cool').style.display='block';
+    }else if(!dbOnline){
+      $('nick-err').textContent='Нет связи с узлом';$('nick-err').style.display='block';
+    }else{
+      try{
+        var ex=await sbGet('users?select=id&nick=eq.'+eq(v));
+        if(ex.length){$('nick-err').style.display='block';return;}
+        if(nick)await sbPatch('users?nick=eq.'+eq(nick),{nick:v});
+        else await sbPost('users',{nick:v});
+        usedNicks=usedNicks.filter(function(n){return n!==nick;});
+        if(usedNicks.indexOf(v)===-1)usedNicks.push(v);
+        nick=v;nickChangedAt=Date.now();changed=true;
+      }catch(e){$('nick-err').style.display='block';return;}
+    }
+  }
+  persist();applyTheme();applyGfx();updateWhoami();
+  $('settings-modal').classList.remove('open');
+  toast(changed?'Ник теперь '+nick:'Сохранено');
+});
+
+// ---------- код аккаунта ----------
+$('btn-progress-copy').addEventListener('click',async function(){
+  var obj={nick:nick,settings:settings,ratings:ratings,rated:rated,playtime:playtime,favs:favs,subs:subs,games:games.map(function(g){return g.id;})};
+  var code=btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+  $('progress-out').value=code;$('progress-out').hidden=false;
+  try{await navigator.clipboard.writeText(code);toast('Код скопирован');}
+  catch(e){toast('Код в поле ниже — скопируй вручную');}
+});
+$('btn-progress-paste').addEventListener('click',function(){
+  var err=$('progress-err');err.style.display='none';
+  var v=($('progress-in').value||'').trim();
+  if(!v)return;
+  try{
+    var obj=JSON.parse(decodeURIComponent(escape(atob(v))));
+    if(!obj||typeof obj!=='object')throw 0;
+    nick=obj.nick||nick;
+    if(obj.settings)settings=Object.assign(settings,obj.settings);
+    if(obj.ratings)ratings=obj.ratings;
+    if(obj.rated)rated=obj.rated;
+    if(obj.playtime)playtime=obj.playtime;
+    if(obj.favs)favs=obj.favs;
+    if(obj.subs)subs=obj.subs;
+    persist();applyTheme();applyGfx();updateWhoami();
+    syncDb();
+    toast('Аккаунт восстановлен');
+    $('settings-modal').classList.remove('open');
+  }catch(e){err.style.display='block';}
+});
+// ---------- загрузка игры ----------
+var uploadModalShown=false;
+$('upzone').addEventListener('click',function(){$('file-input').click();});
+$('file-input').addEventListener('change',async function(){
+  var f=this.files[0];this.value='';
+  if(!f)return;
+  var code=await f.text();
+  var ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(ext!=='html'&&ext!=='htm'){toast('Нужен файл .html');return;}
+  fmShow({title:'Новая игра',fields:[
+    {key:'name',label:'Название',max:60,def:f.name.replace(/\.(html?|htm)$/i,'')},
+    {key:'desc',label:'Описание',type:'area',rows:3},
+    {key:'cat',label:'Категория',type:'select',options:[{v:'Разное',t:'Разное'}].concat(CATS.map(function(c){return{v:c,t:c};}))},
+    {key:'tags',label:'Теги через запятую',max:120},
+    {key:'dev',label:'Устройства',type:'select',options:[{v:'both',t:'телефон и ПК'},{v:'pc',t:'только ПК'},{v:'mob',t:'только телефон'}]}
+  ]},function(v){
+    if(!v.name.trim()){fmError('Название не может быть пустым');return false;}
+    games.unshift({
+      id:'local'+Date.now(),
+      name:v.name.trim(),author:authorNick()||'неизвестный',
+      desc:v.desc,code:code,added:new Date().toISOString(),
+      plays:0,cat:v.cat,tags:v.tags.trim(),dev:v.dev,cover:''
+    });
+    persist();
+    switchTab('catalog');render();
+    toast('Игра добавлена! Открой её карточку и поставь обложку.');
+  });
+});
 
 // ---------- заставка ----------
 function runSplash(){
@@ -1464,478 +1809,22 @@ function runSplash(){
   type();
 }
 
-// ---------- скачивание ----------
-async function doDownload(g){
-  var st=moderationState(g);
-  if(st.blocked&&!st.author){toast('Игра заблокирована — скачивание недоступно');return;}
-  if(!isEditor(g)&&dbOnline&&!dlApproved[g.id]){
-    if(!nick){toast('Сначала задай ник');return;}
-    try{
-      await sbPost('dl_requests?on_conflict=game_id,nick',{game_id:g.id,nick:nick,status:'pending'},true);
-      toast('Заявка на скачивание отправлена создателю');
-    }catch(e){toast('Не удалось отправить заявку');}
-    return;
-  }
-  var blob=new Blob([g.code],{type:'text/html'});
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=g.name.replace(/[\\/:*?"<>|]/g,'_')+'.html';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-}
-
-// ---------- почта ----------
-function refreshMail(){
-  var fb=$('mail-fr');
-  if(!dbOnline||!nick)fb.innerHTML='<div class="muted">Нет связи.</div>';
-  else if(!friends.incoming.length)fb.innerHTML='<div class="muted">Пока нет.</div>';
-  else fb.innerHTML=friends.incoming.map(function(n){
-    return '<div class="dl-req"><span style="flex:1">'+esc(n)+' хочет добавить тебя в друзья</span><button class="primary" data-fr-accept="'+esc(n)+'">Принять</button></div>';
-  }).join('');
-  var cb=$('mail-col');
-  if(!dbOnline||!nick)cb.innerHTML='<div class="muted">Нет связи.</div>';
-  else if(!collabInvites.length)cb.innerHTML='<div class="muted">Пока нет.</div>';
-  else cb.innerHTML=collabInvites.map(function(r){
-    var g=games.find(function(x){return x.id===r.game_id;});
-    return '<div class="dl-req"><span style="flex:1">'+esc(r.from_nick)+' зовёт править «'+esc(g?g.name:'?')+'»</span><button class="primary" data-col-acc="'+esc(r.game_id)+'" data-col-from="'+esc(r.from_nick)+'">Принять</button></div>';
-  }).join('');
-  var db=$('mail-dl');
-  if(!dbOnline||!nick)db.innerHTML='<div class="muted">Нет связи.</div>';
-  else if(!dlRows.length)db.innerHTML='<div class="muted">Пока нет.</div>';
-  else db.innerHTML=dlRows.map(function(r){
-    var g=games.find(function(x){return x.id===r.game_id;});
-    return '<div class="dl-req"><span style="flex:1">'+esc(r.nick)+' просит код «'+esc(g?g.name:'?')+'»</span><button class="primary" data-req-game="'+esc(r.game_id)+'" data-req-nick="'+esc(r.nick)+'">Одобрить</button></div>';
-  }).join('');
-  var clb=$('mail-cl');
-  if(!dbOnline||!authorNick())clb.innerHTML='<div class="muted">Нет связи.</div>';
-  else{
-    var flagged=games.filter(function(g){return isAuthor(g)&&moderationState(g).flagged;});
-    if(!flagged.length)clb.innerHTML='<div class="muted">Пока нет.</div>';
-    else clb.innerHTML=flagged.map(function(g){
-      var st=moderationState(g);
-      var status;
-      if(st.blocked)status='<span style="color:var(--danger)">'+IC.lock+' игра заблокирована для игроков</span>';
-      else if(st.readTs){
-        var d=Math.ceil((st.deadline-Date.now())/864e5);
-        status='До блокировки: '+Math.max(d,0)+' дн. Исправь игру, чтобы снять жалобу.';
-      } else status=IC.warn+' Если не исправишь за 7 дней с момента жалобы — игра заблокируется автоматически.';
-      var btn=st.readTs?'':'<button class="primary" data-cl-game="'+esc(g.id)+'">Прочитал жалобу</button>';
-      return '<div class="dl-req"><span style="flex:1">«'+esc(g.name)+'» — '+status+'</span>'+btn+'</div>';
-    }).join('');
-  }
-  updateBadges();
-}
-$('mail-fr').addEventListener('click',async function(e){
-  var b=e.target.closest('[data-fr-accept]');if(!b)return;
-  await acceptFriend(b.getAttribute('data-fr-accept'));
-});
-$('mail-col').addEventListener('click',async function(e){
-  var b=e.target.closest('[data-col-acc]');if(!b)return;
-  var gid=b.getAttribute('data-col-acc'),from=b.getAttribute('data-col-from');
-  try{
-    await sbPatch('collab?game_id=eq.'+eq(gid)+'&from_nick=eq.'+eq(from)+'&to_nick=eq.'+eq(nick),{status:'accepted'});
-    toast('Принято! Открой игру и жми «Код» — правь и сохраняй');
-    await pullCollab();refreshMail();
-  }catch(err){toast('Не удалось принять');}
-});
-$('mail-dl').addEventListener('click',async function(e){
-  var b=e.target.closest('[data-req-game]');if(!b)return;
-  var gid=b.getAttribute('data-req-game'),nk=b.getAttribute('data-req-nick');
-  try{
-    await sbPatch('dl_requests?game_id=eq.'+encodeURIComponent(gid)+'&nick=eq.'+encodeURIComponent(nk),{status:'approved'});
-    toast('Скачивание одобрено для '+nk);
-    await refreshDlRows();refreshMail();
-  }catch(err){toast('Не удалось одобрить');}
-});
-$('mail-cl').addEventListener('click',async function(e){
-  var b=e.target.closest('[data-cl-game]');if(!b)return;
-  var gid=b.getAttribute('data-cl-game');
-  var g=games.find(function(x){return x.id===gid;});if(!g)return;
-  try{
-    var iso=new Date().toISOString();
-    await sbPatch('games?id=eq.'+encodeURIComponent(gid),{complaint_read_at:iso});
-    g.complaint_read_at=iso;
-    toast('Жалоба прочитана. У тебя 3 дня на исправление.');
-    refreshMail();render();
-  }catch(err){toast('Не удалось отметить жалобу');}
-});
-
-// ---------- загрузка ----------
-var up=$('upzone'),fi=$('file-input');
-up.addEventListener('click',function(){fi.click();});
-up.addEventListener('dragover',function(e){e.preventDefault();up.style.borderColor='var(--accent)';});
-up.addEventListener('dragleave',function(){up.style.borderColor='var(--border)';});
-up.addEventListener('drop',function(e){e.preventDefault();up.style.borderColor='var(--border)';if(e.dataTransfer.files.length)handleFile(e.dataTransfer.files[0]);});
-fi.addEventListener('change',function(){if(fi.files.length)handleFile(fi.files[0]);fi.value='';});
-function handleFile(f){
-  if(!/\.(html?|htm)$/i.test(f.name)){toast('Нужен файл .html');return;}
-  var def=f.name.replace(/\.html?$/i,'');
-  pendingCover=null;
-  fmShow({
-    title:'Новая игра',
-    text:'Заполни карточку — её увидят игроки в каталоге.',
-    fields:[
-      {key:'name',label:'Название',value:def,max:60},
-      {key:'desc',label:'Описание',type:'area',rows:2},
-      {key:'cat',label:'Категория',type:'select',options:[{v:'',t:'— без категории —'}].concat(CATS.map(function(c){return {v:c,t:c};}))},
-      {key:'tags',label:'Слова для поиска (через запятую)',type:'area',rows:2},
-      {key:'dev',label:'Для чего игра',type:'select',options:[{v:'both',t:'телефон и ПК'},{v:'mob',t:'только телефон'},{v:'pc',t:'только ПК'}]}
-    ]
-  },function(v){
-    var name=(v.name||'').trim()||def;
-    fmClose();
-    var coverNow=pendingCover||'';
-    var fr=new FileReader();
-    fr.onload=async function(){
-      var g={id:'g'+Date.now()+Math.random().toString(36).slice(2,6),name:name,author:nick||settings.creator||'неизвестный',desc:(v.desc||'').trim(),code:fr.result,added:Date.now(),plays:0,cat:v.cat||'',tags:(v.tags||'').trim(),dev:v.dev||'both',cover:coverNow};
-      games.push(g);persist();render();toast('Игра «'+g.name+'» загружена'+(coverNow?' вместе с обложкой':''));
-      if(dbOnline)await pushLocalGames();
-      render();
-    };
-    fr.readAsText(f);
-    return false;
-  });
-  // кнопка обложки внутри формы новой игры: обложку можно поставить до выпуска
-  var cw=document.createElement('div');cw.className='field';
-  var lb=document.createElement('label');lb.textContent='Обложка (необязательно) — выберешь и обрежешь как удобно';
-  cw.appendChild(lb);
-  var cbtn=document.createElement('button');cbtn.type='button';cbtn.textContent='Выбрать обложку';
-  cbtn.addEventListener('click',function(){
-    var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
-    inp.onchange=function(){
-      var file=inp.files[0];inp.value='';
-      if(!file)return;
-      var r=new FileReader();
-      r.onload=function(){
-        openCrop(r.result,function(d){
-          pendingCover=d;
-          cbtn.textContent='Обложка выбрана ✓';
-        });
-      };
-      r.readAsDataURL(file);
-    };
-    inp.click();
-  });
-  cw.appendChild(cbtn);
-  $('form-body').appendChild(cw);
-}
-
-// ---------- запуск, таймер, присутствие ----------
-var current=null, playTick=null, beatTimer=null;
-function startPlay(g){
-  current=g;$('gv-title').textContent=g.name;
-  $('game-frame').setAttribute('sandbox',
-    isEditor(g)?'allow-scripts allow-forms allow-pointer-lock allow-same-origin'
-              :'allow-scripts allow-forms allow-pointer-lock');
-  $('game-frame').srcdoc=injectGfx(g.code);
-  $('game-view').classList.add('open');
-  if(playTick)clearInterval(playTick);
-  playTick=setInterval(function(){ if(current){playtime[current.id]=(playtime[current.id]||0)+1;} },1000);
-  if(dbOnline&&!isLocalId(g.id)){
-    g.plays=(g.plays||0)+1;
-    (async function(){
-      try{
-        var rows=await sbGet('games?id=eq.'+encodeURIComponent(g.id)+'&select=plays');
-        var p=((rows[0]&&rows[0].plays)||0)+1;
-        await sbPatch('games?id=eq.'+encodeURIComponent(g.id),{plays:p});
-      }catch(e){}
-    })();
-    presenceBeat(g,true);
-    if(beatTimer)clearInterval(beatTimer);
-    beatTimer=setInterval(function(){ if(current)presenceBeat(current,true); else {clearInterval(beatTimer);beatTimer=null;} },20000);
-  }
-}
-function playGame(g){
-  var st=moderationState(g);
-  if(st.blocked&&!st.author){toast('Игра заблокирована — играть нельзя');return;}
-  if(!devOk(g.dev||'both')){
-    var need=g.dev==='pc'?'компьютер':'телефон';
-    if(isAuthor(g)){
-      fmConfirm('Другое устройство','Игра помечена как «'+devLabel(g.dev)+'», а у тебя '+(isMobile?'телефон':'ПК')+'. Запустить всё равно?',function(){startPlay(g);});
-    }else{
-      toast('Игра для '+need+' — на этом устройстве не запустится');
-    }
-    return;
-  }
-  startPlay(g);
-}
-$('btn-exit-game').addEventListener('click',async function(){
-  $('game-view').classList.remove('open');
-  $('game-frame').srcdoc='';
-  if(playTick){clearInterval(playTick);playTick=null;}
-  if(beatTimer){clearInterval(beatTimer);beatTimer=null;}
-  var g=current;current=null;
-  if(!g)return;
-  save(K.play,playtime);
-  if(dbOnline&&!isLocalId(g.id)){
-    await presenceBeat(g,false);
-    await pullPresence();
-  }
-  render();
-  if(isAuthor(g))return;
-  var sec=playtime[g.id]||0;
-  if(sec<MIN_PLAY){toast('Чтобы оценить игру, поиграй в неё ещё '+(MIN_PLAY-sec)+' сек');return;}
-  if(rated[g.id])return;
-  openRate(g);
-});
-
-// ---------- полный экран: общий, на всю платформу ----------
-var fsOn=false;
-$('btn-fs').addEventListener('click',async function(){
-  try{
-    if(!fsOn){
-      var el=document.documentElement;
-      if(el.requestFullscreen)await el.requestFullscreen();
-      else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();
-    }else{
-      if(document.exitFullscreen)await document.exitFullscreen();
-      else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-    }
-  }catch(e){toast('Полный экран недоступен на этом устройстве');}
-});
-function fsChanged(){
-  fsOn=!!(document.fullscreenElement||document.webkitFullscreenElement);
-  $('btn-fs').innerHTML=fsOn?IC.fsexit:IC.fs;
-}
-document.addEventListener('fullscreenchange',fsChanged);
-document.addEventListener('webkitfullscreenchange',fsChanged);
-
-// ---------- оценка ----------
-function openRate(g){
-  if(isAuthor(g))return;
-  $('rate-game-name').textContent='«'+g.name+'» от '+((g.author)?g.author:'неизвестного создателя');
-  $('comment-text').value='';$('comment-field').style.display='none';
-  setStars(0);$('rate-modal').dataset.id=g.id;$('rate-modal').classList.add('open');
-}
-var picked=0;
-function setStars(n){
-  picked=n;var sp=$('starpick').children;
-  for(var i=0;i<5;i++)sp[i].className=i<n?'on':'';
-  $('comment-field').style.display=n===5?'block':'none';
-}
-$('starpick').addEventListener('click',function(e){
-  var sp=$('starpick').children;for(var i=0;i<5;i++)if(sp[i]===e.target){setStars(i+1);break;}
-});
-$('btn-rate-skip').addEventListener('click',function(){
-  var id=$('rate-modal').dataset.id;rated[id]=true;persist();
-  $('rate-modal').classList.remove('open');
-});
-$('btn-rate-save').addEventListener('click',async function(){
-  var id=$('rate-modal').dataset.id;
-  if(!picked){toast('Выбери звёзды или жми «Пропустить»');return;}
-  var comment=picked===5?($('comment-text').value||'').trim():'';
-  ratings[id]={stars:picked,comment:comment};
-  rated[id]=true;persist();$('rate-modal').classList.remove('open');render();toast('Оценка учтена. Спасибо!');
-  if(dbOnline&&nick){
-    try{
-      await sbPost('ratings?on_conflict=game_id,nick',{game_id:id,nick:nick,stars:picked,comment:comment},true);
-    }catch(e){
-      try{await sbPost('ratings',{game_id:id,nick:nick,stars:picked,comment:comment});}
-      catch(e2){toast('Отзыв не сохранился в базу — проверь SQL');}
-    }
-    await pullRatings();render();
-  }
-});
-
-// ---------- чат ----------
-var chatOpen=false,chatTimer=null;
-var BAD=['хуй','блят','бляд','сука','пизд','еба','мразь','гнида'];
-function filt(s){
-  s=String(s||'');
-  if(!settings.censor)return s;
-  for(var i=0;i<BAD.length;i++){
-    s=s.replace(new RegExp(BAD[i],'gi'),function(m){return '#'.repeat(m.length);});
-  }
-  return s;
-}
-function renderChat(rows){
-  var box=$('chat-msgs');
-  if(!rows.length){box.innerHTML='<div class="muted">Чат пуст — напиши первым.</div>';return;}
-  box.innerHTML=rows.map(function(r){
-    var t=new Date(r.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-    // цензура применяется при показе — по настройке того, кто читает
-    return '<div class="msg"><span class="mn">'+esc(r.nick)+'</span> <span class="mt">'+t+'</span><div>'+esc(filt(r.text))+'</div></div>';
-  }).join('');
-  box.scrollTop=box.scrollHeight;
-}
-async function pullChat(){
-  if(!dbOnline)return;
-  try{
-    if(Date.now()-lastChatClean>5*60*1000){
-      lastChatClean=Date.now();
-      var cut=new Date(Date.now()-48*3600*1000).toISOString();
-      sbDelete('chat?created_at=lt.'+eq(cut)).catch(function(){});
-    }
-    var rows=await sbGet('chat?select=*&order=created_at.desc&limit=50');
-    rows.reverse();
-    chatRows=rows;
-    if(chatOpen){
-      chatUnread=0;
-      if(rows.length)seen.chat=new Date(rows[rows.length-1].created_at).getTime();
-      persist();
-    }else{
-      var n=0;
-      for(var i=0;i<rows.length;i++){
-        if(new Date(rows[i].created_at).getTime()>seen.chat)n++;
-      }
-      chatUnread=n;
-    }
-    renderChat(rows);
-    updateBadges();
-  }catch(e){}
-}
-function toggleChat(){
-  chatOpen=!chatOpen;
-  $('chatbar').classList.toggle('open',chatOpen);
-  if(chatOpen){
-    pullChat();
-    chatTimer=setInterval(pullChat,4000);
-  }else if(chatTimer){clearInterval(chatTimer);chatTimer=null;}
-}
-$('chat-input').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat();});
-$('btn-chat-send').addEventListener('click',sendChat);
-async function sendChat(){
-  var t=($('chat-input').value||'').trim();
-  if(!t)return;
-  if(!nick){toast('Сначала ник');return;}
-  if(!dbOnline){toast('Нет связи — чат недоступен');return;}
-  $('chat-input').value='';
-  // в базу текст уходит сырым — цензуру каждый видит свою
-  try{await sbPost('chat',{nick:nick,text:t.slice(0,200)});pullChat();}
-  catch(e){toast('Сообщение не отправилось');}
-}
-
-// ---------- настройки ----------
-$('btn-settings').addEventListener('click',function(){
-  $('set-nick').value=nick||'';
-  $('set-splash').checked=settings.splash!==false;
-  $('set-censor').checked=settings.censor!==false;
-  $('set-theme').value=settings.theme||'dark';
-  $('set-gfx').value=settings.gfx||'auto';
-  $('nick-err').style.display='none';
-  $('progress-err').style.display='none';
-  $('progress-out').hidden=true;$('progress-out').value='';
-  var cool=nick&&(nickChangedAt&&Date.now()-nickChangedAt<NICK_COOLDOWN);
-  var daysLeft=cool?Math.ceil((nickChangedAt+NICK_COOLDOWN-Date.now())/864e5):0;
-  $('set-nick').disabled=!!cool;
-  $('nick-cool').style.display=cool?'block':'none';
-  if(cool)$('nick-cool-days').textContent=daysLeft+' дн.';
-  $('settings-modal').classList.add('open');
-});
-$('btn-settings-close').addEventListener('click',function(){$('settings-modal').classList.remove('open');});
-$('btn-settings-save').addEventListener('click',async function(){
-  var newNick=($('set-nick').value||'').trim();
-  var old=nick||'';
-  if(newNick&&newNick!==old){
-    if(usedNicks.indexOf(newNick)!==-1){$('nick-err').style.display='block';return;}
-    var res=await applyNick(newNick,false);
-    if(res==='taken'){$('nick-err').style.display='block';return;}
-  }
-  settings.splash=$('set-splash').checked;
-  settings.censor=$('set-censor').checked;
-  settings.theme=$('set-theme').value;
-  settings.gfx=$('set-gfx').value;
-  applyTheme();
-  applyGfx();
-  pushGfx();
-  persist();
-  $('settings-modal').classList.remove('open');
-  toast('Настройки сохранены');
-  if(chatOpen)pullChat(); // перерисовать чат с новой цензурой
-  if(dbOnline){await pullDlApproved();render();}
-});
-
-// ---------- аккаунт: код входа ----------
-function b64e(s){return btoa(unescape(encodeURIComponent(s)));}
-function b64d(s){return decodeURIComponent(escape(atob(s)));}
-$('btn-progress-copy').addEventListener('click',function(){
-  var data={v:6,nick:nick,nickChangedAt:nickChangedAt,settings:settings,ratings:ratings,rated:rated,playtime:playtime,favs:favs};
-  var code='DARKHUB:'+b64e(JSON.stringify(data));
-  var ta=$('progress-out');ta.value=code;ta.hidden=false;ta.select();
-  try{document.execCommand('copy');toast('Код аккаунта скопирован — сохрани его в заметки');}catch(e){toast('Код готов — скопируй вручную');}
-});
-$('btn-progress-paste').addEventListener('click',async function(){
-  var raw=($('progress-in').value||'').trim();
-  $('progress-err').style.display='none';
-  if(raw.indexOf('DARKHUB:')===0)raw=raw.slice(8);
-  var data;try{data=JSON.parse(b64d(raw));}catch(e){$('progress-err').style.display='block';return;}
-  if(!data||(data.v!==1&&data.v!==2&&data.v!==3&&data.v!==4&&data.v!==5&&data.v!==6)){$('progress-err').style.display='block';return;}
-  var loginNick=data.nick?String(data.nick).trim():'';
-  await finishLogin(data,loginNick);
-});
-async function finishLogin(data,loginNick){
-  ratings=data.ratings&&typeof data.ratings==='object'?data.ratings:{};
-  rated=data.rated&&typeof data.rated==='object'?data.rated:{};
-  if(data.playtime&&typeof data.playtime==='object')playtime=data.playtime;
-  if(data.favs&&typeof data.favs==='object')favs=data.favs;
-  if(data.settings&&typeof data.settings==='object'){settings=data.settings;if(settings.splash===undefined)settings.splash=true;if(settings.censor===undefined)settings.censor=true;if(!settings.theme)settings.theme='dark';if(!settings.gfx)settings.gfx='auto';}
-  if(loginNick){
-    if(dbOnline){
-      try{
-        var ex=await sbGet('users?select=id&nick=eq.'+eq(loginNick));
-        if(!ex.length)await sbPost('users',{nick:loginNick});
-      }catch(e){}
-    }
-    if(usedNicks.indexOf(loginNick)===-1)usedNicks.push(loginNick);
-    nick=loginNick;
-  }
-  settings.creator=nick||settings.creator;
-  if(typeof data.nickChangedAt==='number')nickChangedAt=data.nickChangedAt;
-  persist();updateWhoami();applyTheme();applyGfx();
-  $('nick-gate').classList.remove('open');
-  $('settings-modal').classList.remove('open');
-  $('progress-in').value='';
-  render();
-  toast(loginNick?('Вход выполнен: '+loginNick):'Прогресс перенесён');
-}
-
-// ---------- редактор кода ----------
-$('btn-code-close').addEventListener('click',function(){$('code-modal').classList.remove('open');});
-$('btn-code-save').addEventListener('click',async function(){
-  var id=$('code-modal').dataset.id;
-  var g=games.find(function(x){return x.id===id;});
-  if(g){
-    if(!isEditor(g)){toast('Править код могут только создатель и команда');$('code-modal').classList.remove('open');return;}
-    g.code=$('code-edit').value;persist();toast('Код сохранён');
-    if(dbOnline&&!isLocalId(id)){
-      try{
-        var iso=new Date().toISOString();
-        await sbPatch('games?id=eq.'+encodeURIComponent(id),{code:g.code,fixed_at:iso});
-        g.fixed_at=iso;
-        toast('Версия обновлена — у всех игроков «скачается» автоматически, жалобы сброшены');
-        notifySubs(g,'обновился код игры');
-      }catch(e){}
-    }
-  }
-  $('code-modal').classList.remove('open');
-});
-
-// ---------- живое обновление ----------
-setInterval(async function(){
-  if(!dbOnline||current)return;
-  await pullPresence();
-  await pullFriends();
-  await pullCollab();
-  await refreshDlRows();
-  await pullDlApproved();
-  refreshMail();
-  refreshFriends();
-  render();
-  if(chatOpen)pullChat();
-},25000);
-
 // ---------- старт ----------
 migrate();
-updateWhoami();
-applyTheme();
-applyGfx();
-detectGfx(function(){});
-render();
-refreshMail();
-updateBadges();
-updateNet();
-runSplash();
-syncDb().then(function(){nickGateCheck();});
+runSplash(); // заставка первая — проиграется, даже если дальше что-то упадёт
+try{updateWhoami();}catch(e){}
+try{applyTheme();}catch(e){}
+try{applyGfx();}catch(e){}
+try{render();}catch(e){}
+try{refreshMail();}catch(e){}
+try{updateBadges();}catch(e){}
+try{updateNet();}catch(e){}
+try{detectGfx(function(){});}catch(e){}
+try{
+  syncDb().then(function(){
+    try{nickGateCheck();}catch(e){}
+  }).catch(function(){});
+}catch(e){}
 })();
 </script>
 </body>
