@@ -159,9 +159,8 @@ body.gfx-low .tabpage{animation:none}
 .pstat{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
 
 /* ---------- чат ---------- */
-#chatbar{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--panel);border-right:1px solid var(--border);z-index:15;transform:translateX(-100%);transition:transform .25s ease;display:flex;flex-direction:column;padding-top:60px}
+#chatbar{position:fixed;top:0;left:0;bottom:0;width:280px;background:var(--panel);border-right:1px solid var(--border);z-index:15;transform:translateX(-100%);transition:transform .25s ease;display:flex;flex-direction:column;padding-top:72px}
 #chatbar.open{transform:translateX(0)}
-#chat-head{padding:10px 12px;font-weight:700;color:var(--accent);border-bottom:1px solid var(--border);white-space:nowrap}
 #chat-msgs{flex:1;overflow-y:auto;padding:10px;font-size:13px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .msg{margin-bottom:8px}
 .msg{display:flex;gap:8px;align-items:flex-start}
@@ -181,6 +180,8 @@ body.gfx-low .tabpage{animation:none}
 .dev-tag.warn{color:var(--danger);border-color:var(--danger)}
 #form-body input,#form-body textarea,#form-body select{width:100%}
 #form-text{font-size:14px;margin:0 0 12px;white-space:pre-wrap}
+/* полоса с часами: живёт под шапкой, игроку недоступна */
+.topbar{position:fixed;top:0;left:0;right:0;height:60px;background:var(--bg);z-index:19;overflow:hidden;pointer-events:none}
 
 /* ---------- темы ---------- */
 :root.theme-pink{
@@ -228,7 +229,6 @@ body.gfx-low .tabpage{animation:none}
 <div id="splash"><div id="splash-title">DARKHUB</div><div id="splash-lines"></div></div>
 
 <div id="chatbar">
-  <div id="chat-head">Общий чат узла</div>
   <div id="chat-msgs"><div class="muted">Загрузка чата...</div></div>
   <div id="chat-foot">
     <input id="chat-input" maxlength="200" placeholder="Сообщение...">
@@ -761,8 +761,8 @@ function markMailRead(){
   persist();updateBadges();
 }
 $('btn-chat').addEventListener('click',function(){
-  if(chatOpen)toggleChat();
-  else{toggleChat();chatUnread=0;persist();updateBadges();}
+  if(chatOpen)closeChat();
+  else{openChat();chatUnread=0;persist();updateBadges();}
 });
 
 // ---------- свои окна вместо prompt/confirm ----------
@@ -1422,14 +1422,22 @@ async function pullCollab(){
   }catch(e){collabInvites=[];}
 }
 
-// ---------- чат ----------
+// ---------- чат: открыть может только кнопка ----------
+function openChat(){
+  chatOpen=true;
+  $('chatbar').classList.add('open');
+  pullChat();
+  $('chat-input').focus();
+}
+function closeChat(){
+  chatOpen=false;
+  $('chatbar').classList.remove('open');
+}
+function toggleChat(){
+  // заглушка: любой старый авто-вызов теперь ничего не делает
+}
 $('btn-chat-send').addEventListener('click',sendChatMsg);
 $('chat-input').addEventListener('keydown',function(e){if(e.key==='Enter')sendChatMsg();});
-function toggleChat(){
-  chatOpen=!chatOpen;
-  $('chatbar').classList.toggle('open',chatOpen);
-  if(chatOpen){pullChat();$('chat-input').focus();}
-}
 var BADWORDS=['пизд','хуй','хуе','хуё','бляд','бля ','сука','ебать','ебан','заеб','ахуе','охуе','гандон','гондон','мудак','долбоёб','долбоеб'];
 function censorText(t){
   if(!settings.censor)return t;
@@ -1762,7 +1770,6 @@ $('btn-progress-paste').addEventListener('click',function(){
   }catch(e){err.style.display='block';}
 });
 // ---------- загрузка игры ----------
-var uploadModalShown=false;
 $('upzone').addEventListener('click',function(){$('file-input').click();});
 $('file-input').addEventListener('change',async function(){
   var f=this.files[0];this.value='';
@@ -1770,6 +1777,12 @@ $('file-input').addEventListener('change',async function(){
   var code=await f.text();
   var ext=(f.name.split('.').pop()||'').toLowerCase();
   if(ext!=='html'&&ext!=='htm'){toast('Нужен файл .html');return;}
+  var localScripts=(code.match(/<script\s+src="(?!https?:\/\/)[^"]+"/gi)||[])
+    .map(function(s){return s.replace(/<script\s+src="/i,'').replace(/"$/,'');});
+  if(localScripts.length){
+    fmError('Игра тянет локальные файлы: '+localScripts.join(', ')+'. Их нужно вшить в один HTML: содержимое каждого .js вставь в игру как <script>...<\/script>. Путь к файлу должен начинаться с https:// или файлы нужно вшить.');
+    return;
+  }
   fmShow({title:'Новая игра',fields:[
     {key:'name',label:'Название',max:60,def:f.name.replace(/\.(html?|htm)$/i,'')},
     {key:'desc',label:'Описание',type:'area',rows:3},
@@ -1811,6 +1824,7 @@ function runSplash(){
 
 // ---------- старт ----------
 migrate();
+closeChat(); // предохранитель: чат всегда закрыт при загрузке
 runSplash(); // заставка первая — проиграется, даже если дальше что-то упадёт
 try{updateWhoami();}catch(e){}
 try{applyTheme();}catch(e){}
